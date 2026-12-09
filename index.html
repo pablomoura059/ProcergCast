@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>ProcergCast</title>
+<meta name="description" content="ProcergCast: jogos, conversas e tudo mais. Entre na sua conta e jogue Cidade Dorme com os amigos.">
+<link rel="icon" href="/assets/favicon.png">
+<link rel="apple-touch-icon" href="/assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,500;0,600;0,700;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: marca de podcast e jogos, confiante e direta
+   IDEA: o prédio de vidro do logo: grade de janelas azuis acendendo na noite
+   PICTURE: o logo ProcergCast sobre um fundo de janelas; cartões de jogo como telas acesas
+   COLOUR and TYPE: azul-noite #0b1220, azul-céu #4cc3ff, prata; Exo 2 itálica pesada
+   LAYOUT: coluna única de celular; login centralizado, depois o hub com cabeçalho e grade de jogos */
+:root{color-scheme:dark;--bg:#0b1220;--bg2:#111b30;--ink:#eef3fb;--mut:#9aa8c0;--blue:#4cc3ff;--blue2:#1f8fd6;--line:#22304d;--panel:#121c31;--err:#ff6b81;--ok:#4ee0a8}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.5 "Exo 2",system-ui,sans-serif;min-height:100dvh;overflow-x:clip;
+  background:radial-gradient(120% 70% at 50% -10%,#16305a 0%,transparent 60%),
+    repeating-linear-gradient(0deg,transparent 0 22px,rgba(76,195,255,.04) 22px 23px),
+    repeating-linear-gradient(90deg,transparent 0 22px,rgba(76,195,255,.04) 22px 23px),var(--bg)}
+a{color:var(--blue)}
+h1,h2,h3{margin:0;line-height:1.05;text-wrap:balance}
+.it{font-style:italic;font-weight:900}
+main{max-width:520px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom))}
+.view{display:none}.view.on{display:block;animation:in .45s cubic-bezier(.2,1,.3,1)}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.logo,.hdr img{mix-blend-mode:lighten}
+.logo{display:block;height:auto;width:min(100%,380px);margin:4vh auto 6px;filter:drop-shadow(0 10px 40px rgba(76,195,255,.25))}
+.logo{margin-bottom:22px}
+.box{background:linear-gradient(180deg,rgba(18,28,49,.92),rgba(13,21,38,.92));border:1px solid var(--line);border-radius:22px;padding:24px 20px;box-shadow:0 30px 60px rgba(0,0,0,.4);backdrop-filter:blur(6px)}
+.box h2{font-size:28px;margin-bottom:4px}
+.box p.sub{color:var(--mut);margin:0 0 18px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+.f{position:relative}
+input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#0b1426;border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:50px;transition:border-color .15s,box-shadow .15s}
+input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(76,195,255,.18)}
+.eye{position:absolute;right:4px;top:3px;width:44px;height:44px;border:0;background:none;color:var(--mut);font-size:18px;cursor:pointer;border-radius:10px}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;margin-top:20px;border:0;border-radius:16px;color:#04121f;font-weight:700;font-size:18px;
+  background:linear-gradient(180deg,#7fd6ff,var(--blue));box-shadow:0 5px 0 var(--blue2),0 14px 30px rgba(76,195,255,.3);transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--blue2)}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn .sp{width:18px;height:18px;border:3px solid rgba(4,18,31,.3);border-top-color:#04121f;border-radius:50%;animation:spin .7s linear infinite;display:none}
+.btn.load .sp{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.link{background:none;border:0;color:var(--blue);font-weight:600;padding:10px 4px;min-height:44px}
+.row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;margin-top:8px}
+.alt{text-align:center;margin-top:18px;color:var(--mut)}
+.msg{margin-top:14px;border-radius:12px;padding:10px 14px;font-weight:500;display:none}
+.msg.err{display:block;background:rgba(255,107,129,.12);color:var(--err);border:1px solid rgba(255,107,129,.35);animation:shake .35s}
+.msg.ok{display:block;background:rgba(78,224,168,.1);color:var(--ok);border:1px solid rgba(78,224,168,.35)}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.setup{border:1px dashed var(--blue);border-radius:16px;padding:16px;color:var(--mut);margin-top:14px}
+.setup b{color:var(--ink)}
+/* hub */
+.hdr{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.hdr img{height:34px;width:auto;flex:none}
+.hdr .sp1{flex:1}
+.me{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:4px 4px 4px 12px;font-weight:600;max-width:52%;flex:none}
+.me span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me button{border:0;background:#1b2843;color:var(--ink);border-radius:99px;min-height:36px;padding:0 12px;font-size:14px}
+.hi{margin:26px 0 4px;font-size:clamp(30px,8vw,40px)}
+.hi em{background:linear-gradient(180deg,#fff,#aab4c4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hub-sub{color:var(--mut);margin:0 0 22px}
+.sec{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;letter-spacing:.12em;margin:0 0 12px}
+.sec::before{content:"";width:28px;height:3px;border-radius:2px;background:var(--blue)}
+.games{display:grid;gap:16px}
+.game{position:relative;display:grid;grid-template-columns:110px 1fr;align-items:center;gap:14px;text-decoration:none;color:#fff;border-radius:24px;padding:16px;overflow:hidden;
+  background:linear-gradient(130deg,#4a1aa8,#1b0b45 70%);border:1px solid rgba(255,255,255,.15);box-shadow:0 18px 40px rgba(60,20,140,.45);transition:transform .15s}
+.game:active{transform:scale(.97)}
+.game svg{width:110px;height:110px;animation:fl 4s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-6px) rotate(-3deg)}}
+.game h3{font-size:26px}
+.game p{margin:4px 0 10px;color:#d8ccff;font-size:15px}
+.play{display:inline-flex;align-items:center;gap:6px;background:#ff3d8b;color:#fff;font-weight:700;border-radius:99px;padding:6px 16px;box-shadow:0 4px 0 #a3134f}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.chips span{font-size:12px;background:rgba(255,255,255,.15);border-radius:99px;padding:1px 8px}
+.soon{border:2px dashed var(--line);border-radius:24px;padding:20px;text-align:center;color:var(--mut)}
+.soon b{display:block;color:var(--ink);font-size:18px}
+.ft{text-align:center;color:var(--mut);font-size:13px;margin-top:34px}
+.boot{display:grid;place-items:center;min-height:60vh}.boot i{width:40px;height:40px;border:4px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section class="view on" id="v-boot"><div class="boot"><i aria-label="Carregando"></i></div></section>
+
+<section class="view" id="v-login">
+  <img class="logo" src="/assets/logo.webp" alt="ProcergCast — jogos, conversas e tudo mais" width="1720" height="390">
+  <form class="box" id="f-login" novalidate>
+    <h2 class="it">Entrar</h2><p class="sub">Bem-vindo de volta! Entre para jogar.</p>
+    <label for="l-email">E-mail</label><input id="l-email" type="email" autocomplete="email" inputmode="email" required>
+    <label for="l-pass">Senha</label><div class="f"><input id="l-pass" type="password" autocomplete="current-password" required><button type="button" class="eye" data-eye="l-pass" aria-label="Mostrar senha">👁</button></div>
+    <div class="row"><span></span><button type="button" class="link" data-go="v-forgot">Esqueci minha senha</button></div>
+    <button class="btn" type="submit"><i class="sp"></i>Entrar</button>
+    <div class="msg" id="m-login" role="alert"></div>
+    <p class="alt">Não tem conta? <button type="button" class="link" data-go="v-signup">Criar conta</button></p>
+  </form>
+  <div class="setup" id="setup" hidden><b>Falta conectar o Supabase.</b> Preencha <code>assets/js/config.js</code> com a Project URL e a anon key do seu projeto para o login funcionar.</div>
+</section>
+
+<section class="view" id="v-signup">
+  <img class="logo" src="/assets/logo.webp" alt="ProcergCast" width="1720" height="390">
+  <form class="box" id="f-signup" novalidate>
+    <h2 class="it">Criar conta</h2><p class="sub">Leva 30 segundos. Depois é só jogar.</p>
+    <label for="s-name">Nome de usuário</label><input id="s-name" type="text" autocomplete="nickname" maxlength="20" required>
+    <label for="s-email">E-mail</label><input id="s-email" type="email" autocomplete="email" inputmode="email" required>
+    <label for="s-pass">Senha (mínimo 6 caracteres)</label><div class="f"><input id="s-pass" type="password" autocomplete="new-password" minlength="6" required><button type="button" class="eye" data-eye="s-pass" aria-label="Mostrar senha">👁</button></div>
+    <button class="btn" type="submit"><i class="sp"></i>Criar conta</button>
+    <div class="msg" id="m-signup" role="alert"></div>
+    <p class="alt">Já tem conta? <button type="button" class="link" data-go="v-login">Entrar</button></p>
+  </form>
+</section>
+
+<section class="view" id="v-forgot">
+  <img class="logo" src="/assets/logo.webp" alt="ProcergCast" width="1720" height="390">
+  <form class="box" id="f-forgot" novalidate>
+    <h2 class="it">Esqueci a senha</h2><p class="sub">Mandamos um link para você criar uma senha nova.</p>
+    <label for="r-email">E-mail da conta</label><input id="r-email" type="email" autocomplete="email" inputmode="email" required>
+    <button class="btn" type="submit"><i class="sp"></i>Enviar link</button>
+    <div class="msg" id="m-forgot" role="alert"></div>
+    <p class="alt"><button type="button" class="link" data-go="v-login">← Voltar para entrar</button></p>
+  </form>
+</section>
+
+<section class="view" id="v-reset">
+  <img class="logo" src="/assets/logo.webp" alt="ProcergCast" width="1720" height="390">
+  <form class="box" id="f-reset" novalidate>
+    <h2 class="it">Nova senha</h2><p class="sub">Escolha uma senha nova para sua conta.</p>
+    <label for="n-pass">Nova senha (mínimo 6 caracteres)</label><div class="f"><input id="n-pass" type="password" autocomplete="new-password" minlength="6" required><button type="button" class="eye" data-eye="n-pass" aria-label="Mostrar senha">👁</button></div>
+    <button class="btn" type="submit"><i class="sp"></i>Salvar senha</button>
+    <div class="msg" id="m-reset" role="alert"></div>
+  </form>
+</section>
+
+<section class="view" id="v-hub">
+  <header class="hdr"><img src="/assets/logo-sm.webp" alt="ProcergCast" width="236" height="40"><span class="sp1"></span>
+    <div class="me"><span id="u-name"></span><button id="logout">Sair</button></div></header>
+  <h1 class="hi it">Olá, <em id="u-hi"></em>!</h1>
+  <p class="hub-sub">Escolha um jogo para começar.</p>
+  <p class="sec">JOGOS</p>
+  <div class="games">
+    <a class="game" href="/cidade-dorme">
+      <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="96" cy="108" r="74" fill="#ffe27a"/><circle cx="72" cy="80" r="12" fill="#f5c94a"/><circle cx="130" cy="140" r="9" fill="#f5c94a"/><path d="M66 112q12 10 24 0M110 112q12 10 24 0" stroke="#5a3a00" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="62" cy="128" r="9" fill="#ff9bb0" opacity=".7"/><circle cx="138" cy="128" r="9" fill="#ff9bb0" opacity=".7"/><path d="M92 136q8 6 16 0" stroke="#5a3a00" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M40 72q40-60 120-30l-14 10q-58-26-96 26z" fill="#ff3d8b"/><circle cx="168" cy="40" r="11" fill="#fff"/></svg>
+      <div><h3 class="it">Cidade Dorme</h3><p>Descubra o assassino antes que a cidade inteira durma para sempre.</p>
+        <div class="chips"><span>4 a 20 jogadores</span><span>1 celular</span></div>
+        <p style="margin:12px 0 0"><span class="play">Jogar ▶</span></p></div>
+    </a>
+    <div class="soon"><b>Mais jogos em breve</b>Novos jogos e funções vão aparecer aqui.</div>
+  </div>
+  <p class="ft">ProcergCast · jogos, conversas e tudo mais</p>
+</section>
+</main>
+
+<script type="module">
+import { sb, configured, displayName, traduz } from '/assets/js/auth.js';
+const $ = id => document.getElementById(id);
+const show = id => { document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id)); scrollTo(0, 0); };
+const msg = (id, t, ok) => { const m = $(id); m.className = 'msg'; void m.offsetWidth; if (t) { m.textContent = t; m.classList.add(ok ? 'ok' : 'err'); } };
+const busy = (form, on) => { const b = form.querySelector('.btn'); b.disabled = on; b.classList.toggle('load', on); };
+const next = () => { const n = new URLSearchParams(location.search).get('next'); return n && /^\/(?![\/\\])[\w\-\/.]*$/.test(n) ? n : null; };
+const emailOk = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+let recovering = false;
+
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { document.querySelectorAll('.msg').forEach(m => m.className = 'msg'); show(b.dataset.go); });
+document.querySelectorAll('[data-eye]').forEach(b => b.onclick = () => { const i = $(b.dataset.eye); const s = i.type === 'password'; i.type = s ? 'text' : 'password'; b.setAttribute('aria-label', s ? 'Esconder senha' : 'Mostrar senha'); });
+
+function enterHub(user) {
+  const n = next(); if (n) { location.replace(n); return; }
+  const name = displayName(user);
+  $('u-name').textContent = name; $('u-hi').textContent = name; show('v-hub');
+}
+
+if (!configured) {
+  $('setup').hidden = false; show('v-login');
+  document.querySelectorAll('form').forEach(f => f.onsubmit = e => { e.preventDefault(); msg('m-' + f.id.slice(2), 'O login ainda não está configurado (falta o Supabase).'); });
+} else {
+  sb.auth.onAuthStateChange((ev, session) => {
+    if (ev === 'PASSWORD_RECOVERY') { recovering = true; show('v-reset'); return; }
+    if (ev === 'SIGNED_OUT') show('v-login');
+    if (ev === 'SIGNED_IN' && session && !recovering && !$('v-hub').classList.contains('on')) enterHub(session.user);
+  });
+  const { data: { session } } = await sb.auth.getSession();
+  if (location.hash.includes('type=recovery')) { recovering = true; show('v-reset'); }
+  else if (session) enterHub(session.user);
+  else show('v-login');
+
+  $('f-login').onsubmit = async e => {
+    e.preventDefault(); const f = e.target, email = $('l-email').value.trim(), password = $('l-pass').value;
+    if (!emailOk(email) || !password) return msg('m-login', 'Preencha e-mail e senha.');
+    busy(f, true); msg('m-login');
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    busy(f, false);
+    if (error) return msg('m-login', traduz(error));
+    enterHub(data.user);
+  };
+
+  $('f-signup').onsubmit = async e => {
+    e.preventDefault(); const f = e.target;
+    const username = $('s-name').value.trim(), email = $('s-email').value.trim(), password = $('s-pass').value;
+    if (username.length < 2) return msg('m-signup', 'Escolha um nome de usuário com pelo menos 2 letras.');
+    if (!emailOk(email)) return msg('m-signup', 'Esse e-mail não parece válido.');
+    if (password.length < 6) return msg('m-signup', 'A senha precisa ter pelo menos 6 caracteres.');
+    busy(f, true); msg('m-signup');
+    const { data, error } = await sb.auth.signUp({ email, password, options: { data: { username }, emailRedirectTo: location.origin + '/' } });
+    busy(f, false);
+    if (error) return msg('m-signup', traduz(error));
+    if (data.session) return enterHub(data.user);
+    if (data.user && data.user.identities && data.user.identities.length === 0) return msg('m-signup', 'Este e-mail já tem uma conta. Tente entrar.');
+    msg('m-signup', `Conta criada! Enviamos um link de confirmação para ${email}. Abra o e-mail e depois entre aqui.`, true);
+    f.reset();
+  };
+
+  $('f-forgot').onsubmit = async e => {
+    e.preventDefault(); const f = e.target, email = $('r-email').value.trim();
+    if (!emailOk(email)) return msg('m-forgot', 'Digite o e-mail da sua conta.');
+    busy(f, true); msg('m-forgot');
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/' });
+    busy(f, false);
+    if (error) return msg('m-forgot', traduz(error));
+    msg('m-forgot', 'Pronto! Se esse e-mail tiver conta, o link chega em instantes. Veja também o spam.', true);
+  };
+
+  $('f-reset').onsubmit = async e => {
+    e.preventDefault(); const f = e.target, password = $('n-pass').value;
+    if (password.length < 6) return msg('m-reset', 'A senha precisa ter pelo menos 6 caracteres.');
+    busy(f, true); msg('m-reset');
+    const { data, error } = await sb.auth.updateUser({ password });
+    busy(f, false);
+    if (error) return msg('m-reset', traduz(error));
+    recovering = false; history.replaceState(null, '', '/'); msg('m-reset', 'Senha atualizada!', true);
+    setTimeout(() => enterHub(data.user), 900);
+  };
+
+  $('logout').onclick = async () => { await sb.auth.signOut(); };
+}
+</script>
+</body>
+</html>

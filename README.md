@@ -1,0 +1,58 @@
+# ProcergCast
+
+Portal de jogos do ProcergCast, com login. Por enquanto tem um jogo: **Cidade Dorme** (modo local, um celular passando de mão em mão).
+
+Site estático (HTML + JS puro, sem build), login com **Supabase Auth**, hospedagem na **Vercel**.
+
+## Estrutura
+
+```
+index.html              → login, cadastro, esqueci a senha e a lista de jogos
+cidade-dorme/index.html → o jogo (só abre com login)
+assets/js/config.js     → URL e anon key do Supabase  ← preencher
+assets/js/auth.js       → cliente Supabase e funções de login
+assets/                 → logo e ícones
+vercel.json             → URLs limpas (/cidade-dorme)
+```
+
+## 1. Supabase
+
+1. Crie um projeto em https://supabase.com.
+2. Em **Project Settings → API**, copie a **Project URL** e a **anon public key** para `assets/js/config.js`.
+   (Nunca use a `service_role` key no site.)
+3. Em **Authentication → URL Configuration**:
+   - **Site URL**: o endereço da Vercel, ex.: `https://procergcast.vercel.app`
+   - **Redirect URLs**: adicione o mesmo endereço com `/**` no fim, e `http://localhost:3000/**` se for testar no PC.
+4. Em **Authentication → Providers → Email**: deixe **Confirm email** ligado se quiser que cada conta confirme o e-mail
+   (desligue para testar mais rápido).
+
+## 2. GitHub
+
+Suba esta pasta para um repositório (ex.: `procergcast`).
+
+## 3. Vercel
+
+1. Em https://vercel.com → **Add New → Project** → importe o repositório do GitHub.
+2. Framework Preset: **Other**. Sem build command, sem output directory.
+3. **Deploy**. A cada push no GitHub, a Vercel publica sozinha.
+
+## Testar no computador
+
+```bash
+npx serve .
+```
+
+Abra http://localhost:3000.
+
+## Adicionar um jogo novo
+
+Crie uma pasta (ex.: `/quiz/index.html`), coloque no fim da página:
+
+```html
+<script type="module">
+import { requireUser } from '/assets/js/auth.js';
+await requireUser();
+</script>
+```
+
+e adicione um cartão do jogo em `index.html`, dentro de `<div class="games">`.
