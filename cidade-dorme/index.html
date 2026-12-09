@@ -131,14 +131,18 @@ h1 span{display:inline-block;animation:bob 2.4s ease-in-out infinite;background:
 .who.in{animation:shine 4s linear infinite,drop .55s cubic-bezier(.2,1.6,.4,1)}
 @keyframes drop{from{transform:translateY(-24px) scale(.6);opacity:0}}
 .stage{flex:1;display:grid;place-items:center;min-height:0;padding:4px 0}
-.card{position:relative;height:min(62dvh,460px,calc((100vw - 48px)*1.4));aspect-ratio:5/7;max-width:100%;perspective:1400px;cursor:pointer}
-.card .in{position:relative;width:100%;height:100%;transition:transform .8s cubic-bezier(.3,1.5,.45,1);transform-style:preserve-3d}
+.card{position:relative;height:min(62dvh,460px,calc((100vw - 48px)*1.4));aspect-ratio:5/7;max-width:100%;perspective:1400px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.card.lock{cursor:default}
+.card.lock .f-back .q{opacity:.35;animation:none}
+.card.lock .f-back .tap{opacity:.75}
+.card .in{position:relative;width:100%;height:100%;transition:transform .45s cubic-bezier(.3,1.25,.5,1);transform-style:preserve-3d}
+.card .in.nt{transition:none}
 .card.idle .in{animation:idle 2.2s ease-in-out infinite}
 @keyframes idle{0%,100%{transform:rotate(-2deg) translateY(0)}50%{transform:rotate(2deg) translateY(-8px)}}
 .card.open .in{transform:rotateY(180deg)}
-.card.out{animation:out .45s ease-in forwards}
+.card.out{animation:out .32s ease-in forwards}
 @keyframes out{to{transform:translateX(-130%) rotate(-25deg);opacity:0}}
-.card.enter{animation:enter .55s cubic-bezier(.2,1.5,.4,1)}
+.card.enter{animation:enter .45s cubic-bezier(.2,1.4,.4,1)}
 @keyframes enter{from{transform:translateX(130%) rotate(25deg);opacity:0}}
 .face{position:absolute;inset:0;border-radius:24px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;text-align:center;border:4px solid #dfe6f2;box-shadow:0 20px 44px rgba(0,0,0,.55)}
 .f-back{background:linear-gradient(160deg,#14284a,#0b1220);}
@@ -157,7 +161,7 @@ h1 span{display:inline-block;animation:bob 2.4s ease-in-out infinite;background:
 .f-front .art{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;margin:8px 0 6px;overflow:visible}
 .f-front .art svg{height:100%;max-height:190px;width:auto;max-width:100%}
 .f-front .art img{height:100%;max-height:230px;width:auto;max-width:80%;object-fit:cover;border-radius:16px;border:3px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,.4);transform:rotate(-3deg)}
-.card.open .f-front .art>*{animation:boing .9s .35s cubic-bezier(.2,2,.4,1) both}
+.card.open .f-front .art>*{animation:boing .55s .08s cubic-bezier(.2,1.8,.4,1) both}
 @keyframes boing{from{transform:scale(.2) rotate(-20deg)}}
 .f-front .rn{font-size:clamp(30px,9vw,40px);font-weight:900;font-style:italic;line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.3)}
 .f-front .art img.ct{object-fit:contain;border:0;border-radius:0;box-shadow:none;transform:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45));max-width:90%}
@@ -264,7 +268,7 @@ h1 span{display:inline-block;animation:bob 2.4s ease-in-out infinite;background:
   <div class="stage">
     <div class="card idle" id="card" role="button" tabindex="0" aria-label="Virar carta">
       <div class="in">
-        <div class="face f-back"><img class="lg" src="/assets/logo-sm.webp" alt=""><div class="q">?</div><div class="tap">Toque para revelar</div></div>
+        <div class="face f-back"><img class="lg" src="/assets/logo-sm.webp" alt=""><div class="q">?</div><div class="tap" id="tap">Toque para revelar</div></div>
         <div class="face f-front" id="front"></div>
       </div>
     </div>
@@ -520,9 +524,15 @@ function start(){
   idx=0;setList(false);sfx.win();show('v-deal');showCard(true);
 }
 function dots(){$('cnt').innerHTML=deal.map((_,i)=>`<i class="${i<idx?'ok':i===idx?'now':''}"></i>`).join('')}
+let lockT=0;
 function showCard(first){
-  const p=deal[idx],r=ROLES[p.role],c=$('card');
-  c.classList.remove('open','out');c.classList.add('idle');if(!first)again(c,'enter');
+  const p=deal[idx],r=ROLES[p.role],c=$('card'),inn=c.querySelector('.in');
+  /* fecha a carta anterior sem animação, ANTES de trocar o conteúdo: o próximo jogador nunca vê a frente girando */
+  inn.classList.add('nt');c.classList.remove('open','out');void inn.offsetWidth;inn.classList.remove('nt');
+  c.classList.add('idle');if(!first)again(c,'enter');
+  /* trava a carta por um instante: um toque a mais de quem acabou de ver não revela a do próximo */
+  c.classList.add('lock');$('tap').textContent=first?'Toque para revelar':'Passe o celular…';clearTimeout(lockT);
+  lockT=setTimeout(()=>{c.classList.remove('lock');$('tap').textContent='Toque para revelar'},first?300:1100);
   $('ok').disabled=true;dots();
   $('pass-hint').textContent=idx===0?'Quem começa é':'Passe o celular para';
   $('who').textContent=p.name;again($('who'),'in');
@@ -530,14 +540,14 @@ function showCard(first){
   f.innerHTML=`<div class="pn">${esc(p.name)}, você é...</div><div class="art">${pic(p.role)}</div><div class="rn">${r.n}</div>${r.apelido?`<div class="ap">${esc(r.apelido)}</div>`:''}<div class="rd">${r.d}</div>`;
   busy=false;
 }
-function flip(){const c=$('card');if(busy||c.classList.contains('open'))return;
+function flip(){const c=$('card');if(busy||c.classList.contains('open')||c.classList.contains('lock'))return;
   c.classList.remove('idle');c.classList.add('open');const r=ROLES[deal[idx].role];
-  sfx.flip(deal[idx].role);buzz(40);setTimeout(()=>burst(c,[r.c,'#fff','#4cc3ff',r.c2]),350);
-  setTimeout(()=>$('ok').disabled=false,700)}
+  sfx.flip(deal[idx].role);buzz(40);setTimeout(()=>burst(c,[r.c,'#fff','#4cc3ff',r.c2]),150);
+  setTimeout(()=>$('ok').disabled=false,450)}
 $('card').onclick=flip;$('card').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}};
 $('ok').onclick=()=>{if(busy)return;busy=true;sfx.click();$('ok').disabled=true;const c=$('card');
-  c.classList.remove('open');setTimeout(()=>c.classList.add('out'),350);
-  setTimeout(()=>{idx++;if(idx<deal.length)showCard();else{renderList();show('v-done');sfx.win();confetti();busy=false}},800)};
+  c.classList.add('out');
+  setTimeout(()=>{idx++;if(idx<deal.length)showCard();else{c.classList.remove('open');renderList();show('v-done');sfx.win();confetti();busy=false}},330)};
 $('quit').onclick=()=>{sfx.down();$('card').classList.remove('open');show('v-roles')};
 $('deal').onclick=start;$('again').onclick=start;
 $('edit').onclick=()=>{sfx.click();renderNames();show('v-players')};
