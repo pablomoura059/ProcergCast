@@ -78,6 +78,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 @keyframes fl{50%{transform:translateY(-6px) rotate(-3deg)}}
 .game h3{font-size:26px}
 .game p{margin:4px 0 10px;color:#d8ccff;font-size:15px}
+.game.pp{background:linear-gradient(130deg,#7a5a0a,#1a140b 70%);box-shadow:0 18px 40px rgba(160,120,20,.35)}
+.game.pp .play{background:#ffd166;color:#2a1d00;box-shadow:0 4px 0 #b8860b}
+.game.pp p{color:#ffe8b0}
 .game.imp{background:linear-gradient(130deg,#7a1230,#1a0b1f 70%);box-shadow:0 18px 40px rgba(160,20,60,.4)}
 .game.imp .play{background:#4cc3ff;color:#04121f;box-shadow:0 4px 0 #1f8fd6}
 .game.imp p{color:#ffd0da}
@@ -160,6 +163,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
       <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M22 72C22 40 40 26 60 26s38 14 38 46c0 26-14 36-38 36S22 98 22 72z" fill="#ff4d6d" stroke="#0b1220" stroke-width="4"/><path d="M26 58h68" stroke="#0b1220" stroke-width="4"/><rect x="30" y="56" width="26" height="16" rx="7" fill="#0b1220"/><rect x="64" y="56" width="26" height="16" rx="7" fill="#0b1220"/><path d="M48 86q14 8 24-4" stroke="#0b1220" stroke-width="4" fill="none" stroke-linecap="round"/><text x="94" y="36" font-size="24" font-weight="900" fill="#fff" font-family="Exo 2">?</text></svg>
       <div><h3 class="it">Impostor</h3><p>Todos têm a mesma palavra, menos um. Descubra quem está blefando.</p>
         <div class="chips"><span>4 a 20 jogadores</span><span>Falado</span></div>
+        <p style="margin:12px 0 0"><span class="play">Jogar ▶</span></p></div>
+    </a>
+    <a class="game pp" href="/palavra-proibida">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M22 72C22 40 40 26 60 26s38 14 38 46c0 26-14 36-38 36S22 98 22 72z" fill="#ffd166" stroke="#0b1220" stroke-width="4"/><circle cx="47" cy="62" r="8" fill="#fff"/><circle cx="73" cy="62" r="8" fill="#fff"/><circle cx="49" cy="63" r="4" fill="#0b1220"/><circle cx="75" cy="63" r="4" fill="#0b1220"/><g transform="rotate(-8 60 84)"><rect x="38" y="76" width="44" height="14" rx="3" fill="#dfe6f2" stroke="#0b1220" stroke-width="3"/><path d="M44 78l32 10M76 78L44 88" stroke="#ff4d6d" stroke-width="4" stroke-linecap="round"/></g></svg>
+      <div><h3 class="it">Palavra Proibida</h3><p>Times contra o relógio: descreva a palavra sem falar as proibidas.</p>
+        <div class="chips"><span>4 a 20 jogadores</span><span>Times</span></div>
         <p style="margin:12px 0 0"><span class="play">Jogar ▶</span></p></div>
     </a>
     <div class="soon"><b>Mais jogos em breve</b>Novos jogos e funções vão aparecer aqui.</div>

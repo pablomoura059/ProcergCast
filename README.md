@@ -4,6 +4,7 @@ Portal de jogos do ProcergCast, com login. Jogos (modo local, um celular passand
 
 - **Cidade Dorme** → `/cidade-dorme`
 - **Impostor** → `/impostor`
+- **Palavra Proibida** → `/palavra-proibida` (times, descreva a palavra sem falar as proibidas)
 
 Site estático (HTML + JS puro, sem build), login com **Supabase Auth**, hospedagem na **Vercel**.
 
@@ -13,9 +14,11 @@ Site estático (HTML + JS puro, sem build), login com **Supabase Auth**, hospeda
 index.html              → login, cadastro, esqueci a senha e a lista de jogos
 cidade-dorme/index.html → Cidade Dorme (só abre com login)
 impostor/index.html     → Impostor (só abre com login)
+palavra-proibida/index.html → Palavra Proibida (só abre com login)
 supabase/               → SQL das tabelas
 assets/js/config.js     → URL e anon key do Supabase  ← preencher
 assets/js/auth.js       → cliente Supabase e funções de login
+assets/js/palavras.js   → lista de palavras + dicas (Impostor e Palavra Proibida)
 assets/                 → logo e ícones
 vercel.json             → URLs limpas (/cidade-dorme)
 ```
@@ -35,8 +38,8 @@ vercel.json             → URLs limpas (/cidade-dorme)
 
 Rode os arquivos da pasta `supabase/` em ordem no **SQL Editor** do Supabase (New query → colar → Run):
 
-- `01_grupos.sql` → grupos de jogadores salvos (usados no Cidade Dorme e no Impostor).
-- `02_categorias.sql` → categorias de palavras da galera no Impostor.
+- `01_grupos.sql` → grupos de jogadores salvos (usados em todos os jogos).
+- `02_categorias.sql` → categorias de palavras da galera (Impostor e Palavra Proibida).
 
 Cada usuário só vê e altera os próprios dados.
 
