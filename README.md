@@ -26,6 +26,12 @@ vercel.json             → URLs limpas (/cidade-dorme)
 4. Em **Authentication → Providers → Email**: deixe **Confirm email** ligado se quiser que cada conta confirme o e-mail
    (desligue para testar mais rápido).
 
+### Banco de dados
+
+Rode os arquivos da pasta `supabase/` em ordem no **SQL Editor** do Supabase (New query → colar → Run):
+
+- `01_grupos.sql` → grupos de jogadores salvos no Cidade Dorme (cada usuário só vê os seus).
+
 ## 2. GitHub
 
 Suba esta pasta para um repositório (ex.: `procergcast`).

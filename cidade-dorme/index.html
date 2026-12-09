@@ -183,6 +183,31 @@ h1 span{display:inline-block;animation:bob 2.4s ease-in-out infinite;background:
 .box svg{width:84px;display:block;margin:0 auto 4px}
 .box h3{font-size:24px;font-style:italic;font-weight:900;margin:0 0 6px;line-height:1.1}
 .box p{color:var(--mut);margin:0 0 6px}
+.box label{display:block;text-align:left;font-weight:600;font-size:14px;margin:12px 0 6px}
+.box input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#0b1426;border:2px solid var(--line);border-radius:14px;padding:10px 12px;min-height:48px}
+.box input:focus{outline:none;border-color:var(--blue)}
+.box .err{color:#ffd166;font-weight:600;font-size:14px;min-height:20px;margin-top:8px}
+.grp{margin:-4px 0 8px}
+.gh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px}
+.gh b{font-size:15px;color:var(--mut);font-weight:600}
+.pill{min-height:40px;padding:0 14px;border-radius:99px;background:rgba(76,195,255,.14);border:1px solid rgba(76,195,255,.45);color:var(--ink);font-weight:700;font-size:15px;white-space:nowrap}
+.pill:active{transform:scale(.95)}
+.gl{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 6px;margin:0 -2px;scrollbar-width:none}
+.gl::-webkit-scrollbar{display:none}
+.gc{flex:none;scroll-snap-align:start;min-height:42px;padding:0 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);color:var(--ink);font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;max-width:70vw}
+.gc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gc small{flex:none;background:var(--blue);color:#04121f;border-radius:99px;padding:0 7px;font-size:12px;font-weight:800}
+.gc.on{border-color:var(--blue);box-shadow:0 0 0 2px rgba(76,195,255,.35)}
+.gc.ed{color:var(--mut);font-weight:600}
+.gc:active{transform:scale(.95)}
+.gempty{color:var(--mut);font-size:14px;padding:6px 2px}
+.glist{display:grid;gap:8px;margin:12px 0 4px;max-height:46vh;overflow-y:auto;text-align:left}
+.gi{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 12px}
+.gi div{flex:1;line-height:1.2}.gi b{display:block;overflow-wrap:anywhere}.gi small{color:var(--mut);font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:52vw}
+.gi button{flex:none;min-height:40px;padding:0 12px;border-radius:12px;background:rgba(255,77,109,.15);border:1px solid rgba(255,77,109,.5);color:#ff8fa3;font-weight:700}
+.gi button.sure{background:#ff4d6d;color:#fff}
+.toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:70;background:#eef3fb;color:#0b1220;font-weight:700;border-radius:99px;padding:10px 18px;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
 @media(max-height:720px){.moon{width:110px}.chars{margin:10px 0 4px}#v-players .lead,#v-roles .lead{display:none}h2{font-size:24px;margin-bottom:10px}.top{min-height:46px}.roles{gap:6px}.rr{padding:4px 6px 4px 4px}.rr .pic{width:44px;height:44px}.rr .pic svg{width:48px;height:48px}.rr .sb{width:36px;height:36px}.rr b{font-size:16px}.rr small{font-size:12px}.sum{margin-top:8px}.foot{padding-top:10px}.card{height:min(56dvh,460px,calc((100vw - 48px)*1.4))}.f-front .rd{font-size:13px}.f-front .rn{font-size:30px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -218,6 +243,7 @@ h1 span{display:inline-block;animation:bob 2.4s ease-in-out infinite;background:
   <div class="top"><button class="ib" data-go="v-home" aria-label="Voltar">←</button><span class="t">1 de 2</span><button class="ib snd" aria-label="Som">🔊</button></div>
   <h2 class="silver">Quem vai jogar?</h2>
   <p class="lead">Escolha quantos e escreva o nome de cada um.</p>
+  <div class="grp"><div class="gh"><b>Grupos salvos</b><button class="pill" id="g-save">💾 Salvar jogadores</button></div><div class="gl" id="g-list"><span class="gempty">Carregando grupos…</span></div></div>
   <div class="count"><b>Jogadores</b><div class="step"><button class="sb m" id="p-minus" aria-label="Menos jogadores">−</button><span class="num" id="p-n">6</span><button class="sb" id="p-plus" aria-label="Mais jogadores">+</button></div></div>
   <div class="names" id="names"></div>
   <div class="foot"><div class="msg" id="p-msg"></div><button class="big" id="to-roles">Escolher funções →</button></div>
@@ -262,6 +288,18 @@ h1 span{display:inline-block;animation:bob 2.4s ease-in-out infinite;background:
     <button class="big" id="m-ok">Sim, sou o narrador 👀</button><button class="ghost" id="m-no">Cancelar</button>
   </div></div>
 </section>
+<div class="modal" id="sv" role="dialog" aria-modal="true" aria-labelledby="sv-t"><form class="box" id="sv-f" novalidate>
+  <h3 id="sv-t">Salvar jogadores</h3><p id="sv-p">Dê um nome para esse grupo. Da próxima vez é só tocar nele.</p>
+  <label for="sv-n">Nome do grupo</label><input id="sv-n" maxlength="30" placeholder="Ex.: Galera do sábado" autocomplete="off" enterkeyhint="done">
+  <div class="err" id="sv-e" role="alert"></div>
+  <button class="big" type="submit" id="sv-ok">Salvar</button><button class="ghost" type="button" data-close>Cancelar</button>
+</form></div>
+<div class="modal" id="gm" role="dialog" aria-modal="true" aria-labelledby="gm-t"><div class="box">
+  <h3 id="gm-t">Seus grupos</h3><p>Toque em Apagar duas vezes para confirmar.</p>
+  <div class="glist" id="gm-l"></div>
+  <button class="ghost" type="button" data-close>Fechar</button>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
 </main>
 
 <script>
@@ -366,6 +404,75 @@ $('to-roles').onclick=()=>{
   $('p-msg').textContent='';st.names=names.slice(0,st.n);save();sfx.up();renderRoles();show('v-roles');
 };
 
+/* grupos salvos (Supabase) */
+let grupos=null,gErr='';
+const db=()=>window.cdDB;
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2200)}
+function openM(id){$(id).classList.add('on')}
+function closeM(){document.querySelectorAll('.modal.on').forEach(m=>m.classList.remove('on'))}
+function dbErr(e){const m=(e&&(e.message||e.code))||'';
+  if(/grupos|PGRST205|42P01|schema cache/i.test(m))return 'A tabela de grupos ainda não foi criada no Supabase.';
+  if(/fetch|network/i.test(m))return 'Sem conexão. Tente de novo.';
+  if(/duplicate|23505/i.test(m))return 'Já existe um grupo com esse nome.';
+  return 'Não deu para falar com o servidor. Tente de novo.'}
+function renderGroups(){
+  const el=$('g-list');
+  if(gErr){el.innerHTML=`<span class="gempty">${esc(gErr)}</span>`;return}
+  if(!grupos){el.innerHTML='<span class="gempty">Carregando grupos…</span>';return}
+  if(!grupos.length){el.innerHTML='<span class="gempty">Nenhum grupo ainda. Escreva os nomes e toque em Salvar.</span>';return}
+  el.innerHTML=grupos.map(g=>`<button class="gc${g.nome===st.grupo?' on':''}" data-g="${esc(g.id)}"><span>${esc(g.nome)}</span><small>${g.jogadores.length}</small></button>`).join('')+'<button class="gc ed" id="g-edit">✎ Gerenciar</button>';
+}
+async function loadGroups(){
+  if(!db())return;gErr='';
+  try{grupos=await db().list()}catch(e){gErr=dbErr(e);grupos=null}
+  renderGroups();
+}
+window.addEventListener('cd-db',loadGroups);
+$('g-list').addEventListener('click',e=>{
+  if(e.target.closest('#g-edit')){renderManage();openM('gm');sfx.click();return}
+  const b=e.target.closest('[data-g]');if(!b)return;
+  const g=grupos.find(x=>x.id===b.dataset.g);if(!g)return;
+  st.n=g.jogadores.length;st.names=[...g.jogadores];st.grupo=g.nome;save();
+  renderNames();renderGroups();again($('p-n'),'pop');$('p-msg').textContent='';sfx.up();toast(`Grupo "${g.nome}" carregado`);
+});
+$('g-save').onclick=()=>{
+  if(!db()){toast('Entre na sua conta para salvar grupos');return}
+  if(gErr&&/tabela/.test(gErr)){toast(gErr);sfx.err();return}
+  readNames();
+  const names=[...Array(st.n)].map((_,k)=>(st.names[k]||'').trim());
+  const vazios=names.filter(n=>!n).length;
+  if(vazios){$('p-msg').textContent=vazios===1?'Falta 1 nome para salvar o grupo.':`Faltam ${vazios} nomes para salvar o grupo.`;again($('p-msg'),'msg');sfx.err();
+    const f=names.findIndex(n=>!n);$('nm'+f)&&$('nm'+f).focus();return}
+  const low=names.map(n=>n.toLowerCase()),dup=low.findIndex((n,k)=>low.indexOf(n)!==k);
+  if(dup>-1){$('p-msg').textContent=`Ops! "${names[dup]}" aparece duas vezes 😅`;again($('p-msg'),'msg');sfx.err();return}
+  $('p-msg').textContent='';$('sv-n').value=st.grupo||'';$('sv-e').textContent='';
+  const ex=grupos&&grupos.find(g=>g.nome===st.grupo);
+  $('sv-p').textContent=ex?`Salvar com o mesmo nome atualiza o grupo "${st.grupo}".`:'Dê um nome para esse grupo. Da próxima vez é só tocar nele.';
+  openM('sv');sfx.click();setTimeout(()=>$('sv-n').focus(),50);
+};
+$('sv-f').onsubmit=async e=>{
+  e.preventDefault();const nome=$('sv-n').value.trim().replace(/\s+/g,' ');
+  if(!nome){$('sv-e').textContent='Escreva um nome para o grupo.';sfx.err();return}
+  const names=[...Array(st.n)].map((_,k)=>st.names[k].trim());
+  const b=$('sv-ok');b.disabled=true;b.textContent='Salvando…';
+  try{const g=await db().save(nome,names);
+    grupos=[g,...(grupos||[]).filter(x=>x.id!==g.id&&x.nome!==g.nome)];st.grupo=g.nome;save();renderGroups();closeM();sfx.win();toast(`Grupo "${g.nome}" salvo!`);}
+  catch(err){$('sv-e').textContent=dbErr(err);sfx.err()}
+  finally{b.disabled=false;b.textContent='Salvar'}
+};
+function renderManage(){
+  $('gm-l').innerHTML=(grupos||[]).length?grupos.map(g=>`<div class="gi"><div><b>${esc(g.nome)}</b><small>${g.jogadores.map(esc).join(', ')}</small></div><button data-del="${esc(g.id)}">Apagar</button></div>`).join(''):'<p>Nenhum grupo salvo.</p>';
+}
+$('gm-l').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;
+  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Certeza?';sfx.err();setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='Apagar'}},3000);return}
+  b.disabled=true;b.textContent='…';
+  try{await db().remove(b.dataset.del);const g=grupos.find(x=>x.id===b.dataset.del);grupos=grupos.filter(x=>x.id!==b.dataset.del);
+    if(g&&g.nome===st.grupo){st.grupo='';save()}renderManage();renderGroups();sfx.down();toast('Grupo apagado')}
+  catch(err){b.disabled=false;b.textContent='Apagar';toast(dbErr(err))}
+});
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{closeM();sfx.down()});
+document.querySelectorAll('#sv,#gm').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeM()}));
+
 /* funções */
 const civis=()=>st.n-SPECIAL.reduce((a,k)=>a+st.cnt[k],0);
 const rvars=k=>`--c:${ROLES[k].c};--c2:${ROLES[k].c2}`;
@@ -445,13 +552,34 @@ $('reveal').onclick=()=>{sfx.click();if(!$('list').hidden){setList(false);return
 $('m-ok').onclick=()=>{$('modal').classList.remove('on');setList(true);sfx.flip('narrador');$('list').scrollIntoView({behavior:'smooth',block:'start'})};
 $('m-no').onclick=()=>{$('modal').classList.remove('on');sfx.down()};
 $('modal').onclick=e=>{if(e.target.id==='modal')$('m-no').click()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('modal').classList.contains('on'))$('m-no').click()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('modal').classList.contains('on'))$('m-no').click();else closeM()});
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sfx.down();if(b.dataset.go==='v-players')renderNames();show(b.dataset.go)});
 }
 </script>
 <script type="module">
-import { requireUser } from '/assets/js/auth.js';
-if (await requireUser()) document.documentElement.classList.remove('auth-wait');
+import { requireUser, sb } from '/assets/js/auth.js';
+const user = await requireUser();
+if (user) {
+  document.documentElement.classList.remove('auth-wait');
+  const COLS = 'id,nome,jogadores';
+  window.cdDB = {
+    async list() {
+      const { data, error } = await sb.from('grupos').select(COLS).order('atualizado_em', { ascending: false });
+      if (error) throw error; return data;
+    },
+    async save(nome, jogadores) {
+      const { data, error } = await sb.from('grupos')
+        .upsert({ user_id: user.id, nome, jogadores, atualizado_em: new Date().toISOString() }, { onConflict: 'user_id,nome' })
+        .select(COLS).single();
+      if (error) throw error; return data;
+    },
+    async remove(id) {
+      const { error } = await sb.from('grupos').delete().eq('id', id);
+      if (error) throw error;
+    }
+  };
+  window.dispatchEvent(new Event('cd-db'));
+}
 </script>
 </body>
 </html>
