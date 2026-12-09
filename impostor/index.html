@@ -100,6 +100,12 @@ h1{font-size:clamp(46px,14vw,64px)}
 .ct.mine{border-style:dashed}.ct.mine.on{border-style:solid}
 .ct.add{color:var(--blue);border:1px dashed rgba(76,195,255,.6)}
 .ct small{font-size:12px;opacity:.75}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:4px}
+.seg button{background:transparent;min-height:52px;border-radius:12px;font-weight:700;font-size:14px;line-height:1.15;color:var(--mut)}
+.seg button[aria-checked=true]{background:linear-gradient(180deg,#ff8098,var(--red));color:#fff;box-shadow:0 3px 0 var(--red2)}
+.segtip{color:var(--mut);font-size:13px;margin:6px 2px 0;min-height:18px}
+.hintc.big{font-size:18px;background:#fff;color:#5c0a1d;padding:8px 14px;border-radius:14px}
+.hintc.big b{font-size:22px;font-style:italic;font-weight:900}
 .tg{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px 12px;margin-top:8px;width:100%;text-align:left}
 .tg div{flex:1;line-height:1.25}.tg b{display:block}.tg small{color:var(--mut);font-size:13px}
 .sw{width:52px;height:30px;flex:none;border-radius:99px;background:#2a3858;position:relative;transition:.2s}
@@ -233,7 +239,7 @@ h1{font-size:clamp(46px,14vw,64px)}
   <div class="top"><a class="ib" href="/" aria-label="Voltar ao ProcergCast">⌂</a><button class="ib snd" aria-label="Som ligado">🔊</button></div>
   <div class="hero"><span id="m-hero"></span><h1 class="silver">Impostor</h1><div class="by">UM JOGO <b>PROCERGCAST</b></div></div>
   <ol class="rules">
-    <li><span>Todo mundo recebe a <b>mesma palavra secreta</b>… menos o impostor.</span></li>
+    <li><span>Todo mundo recebe a <b>mesma palavra secreta</b>… menos o impostor, que só ganha <b>uma dica</b>.</span></li>
     <li><span>Na ordem, cada um fala <b>UMA palavra</b> ligada à palavra secreta.</span></li>
     <li><span>Discutam e <b>votem</b> em quem parece estar perdido.</span></li>
     <li><span>Pegaram o impostor? Ele ainda pode <b>chutar a palavra</b> e roubar a vitória.</span></li>
@@ -257,7 +263,9 @@ h1{font-size:clamp(46px,14vw,64px)}
   <div class="count" id="impbox"><div><b>Impostores</b><small id="imp-tip"></small></div><div class="step"><button class="sb m" id="i-minus" aria-label="Menos impostores">−</button><span class="num" id="i-n">1</span><button class="sb r" id="i-plus" aria-label="Mais impostores">+</button></div></div>
   <div class="sec"><b>Categorias (a palavra sai de uma delas)</b></div>
   <div class="cats" id="cats"></div>
-  <button class="tg" id="dica" role="switch" aria-checked="true"><div><b>Impostor vê a categoria</b><small>Ajuda o impostor a disfarçar. Desligue para ficar mais difícil.</small></div><span class="sw"></span></button>
+  <div class="sec"><b>Dica do impostor</b></div>
+  <div class="seg" id="dica" role="radiogroup" aria-label="Dica do impostor"><button role="radio" data-d="rel">Palavra<br>relacionada</button><button role="radio" data-d="cat">Só a<br>categoria</button><button role="radio" data-d="nada">Sem<br>dica</button></div>
+  <p class="segtip" id="dica-tip"></p>
   <div class="foot"><div class="msg" id="c-msg"></div><button class="big r" id="deal">Sortear palavra 🎲</button></div>
 </section>
 
@@ -317,7 +325,8 @@ h1{font-size:clamp(46px,14vw,64px)}
 <div class="modal" id="cm" role="dialog" aria-modal="true"><form class="box" id="cm-f" novalidate>
   <h3 id="cm-t">Nova categoria</h3><p>Crie com as palavras e piadas internas da galera.</p>
   <label for="cm-n">Nome da categoria</label><input id="cm-n" maxlength="30" placeholder="Ex.: Coisas da galera" autocomplete="off">
-  <label for="cm-w">Palavras (uma por linha)</label><textarea id="cm-w" placeholder="Mente Lisa&#10;Churrasco do Biel&#10;Ônibus 152"></textarea>
+  <label for="cm-w">Palavras (uma por linha)</label><textarea id="cm-w" placeholder="Mente Lisa: careca, terno, meme&#10;Churrasco do Biel: domingo, piscina&#10;Ônibus 152"></textarea>
+  <p style="text-align:left;font-size:13px;margin-top:6px">Dica pro impostor: escreva <b>Palavra: dica1, dica2</b>. Sem dica, ele recebe a categoria.</p>
   <div class="cntw" id="cm-c">0 palavras</div>
   <div class="err" id="cm-e" role="alert"></div>
   <button class="big" type="submit" id="cm-ok">Salvar categoria</button><button class="ghost" type="button" data-close>Cancelar</button>
@@ -329,15 +338,16 @@ h1{font-size:clamp(46px,14vw,64px)}
 <script>
 {
 const CATS={
-  comidas:{n:'Comidas',w:['Pizza','Hambúrguer','Brigadeiro','Coxinha','Pastel','Açaí','Sushi','Lasanha','Feijoada','Pão de queijo','Churrasco','Pipoca','Sorvete','Tapioca','Miojo','Cachorro-quente','Batata frita','Esfiha','Panqueca','Strogonoff','Bolo de cenoura','Chocolate','Salada','Ovo frito','Torta de limão','Arroz e feijão','Pudim','Nuggets']},
-  lugares:{n:'Lugares',w:['Praia','Escola','Shopping','Hospital','Cinema','Aeroporto','Academia','Padaria','Igreja','Estádio','Biblioteca','Farmácia','Parque de diversões','Zoológico','Supermercado','Restaurante','Delegacia','Piscina','Fazenda','Acampamento','Museu','Balada','Rodoviária','Barbearia','Hotel','Posto de gasolina','Lan house','Feira']},
-  animais:{n:'Animais',w:['Cachorro','Gato','Elefante','Girafa','Tubarão','Pinguim','Macaco','Leão','Cobra','Papagaio','Tartaruga','Vaca','Cavalo','Galinha','Polvo','Jacaré','Coruja','Formiga','Abelha','Golfinho','Capivara','Urso','Lobo','Sapo','Camelo','Pato','Barata','Hamster']},
-  objetos:{n:'Objetos',w:['Celular','Guarda-chuva','Escova de dente','Travesseiro','Controle remoto','Mochila','Óculos','Chave','Relógio','Tesoura','Espelho','Fone de ouvido','Carregador','Vassoura','Garrafa','Lápis','Geladeira','Ventilador','Cadeira','Câmera','Micro-ondas','Bola','Vela','Martelo','Carteira','Chinelo','Videogame','Secador']},
-  profissoes:{n:'Profissões',w:['Médico','Professor','Bombeiro','Policial','Cozinheiro','Piloto','Dentista','Youtuber','Jogador de futebol','Advogado','Motorista de app','Cabeleireiro','Pedreiro','Astronauta','Mágico','Palhaço','Garçom','Veterinário','Programador','Cantor','Fotógrafo','Juiz','Enfermeiro','Carteiro','Streamer','Salva-vidas','Entregador','DJ']},
-  esportes:{n:'Esportes',w:['Futebol','Vôlei','Basquete','Natação','Skate','Surfe','Tênis','Boxe','Judô','Corrida','Ciclismo','Handebol','Xadrez','Futsal','Ginástica','Golfe','Beach tennis','Escalada','Patinação','Karatê','Pingue-pongue','Boliche','Sinuca','Queimada','Jiu-jítsu','Paraquedismo','Motocross','Esgrima']},
-  escola:{n:'Escola',w:['Prova','Recreio','Lousa','Caderno','Diretor','Uniforme','Lição de casa','Educação física','Cantina','Chamada','Formatura','Feira de ciências','Boletim','Estojo','Excursão','Recuperação','Trabalho em grupo','Inspetor','Colar na prova','Apostila','Grêmio','Fila do lanche','Corretivo','Calculadora','Aula de matemática','Reunião de pais','Mochila de rodinha','Simulado']},
-  role:{n:'Rolê',w:['Karaokê','Festa junina','Aniversário surpresa','Show','Festa do pijama','Rodízio','Fogueira','Churrasco','Viagem de ônibus','Balada','Luau','Jogo de cartas','Rolê no shopping','Amigo secreto','Pagode','Campeonato de videogame','Pescaria','Piquenique','Maratona de série','Quermesse','Casamento','Chá revelação','Réveillon','Carnaval','Cinema com a galera','Pizza de madrugada','Trilha','Parque aquático']}
+  comidas:{n:'Comidas',w:'Pizza:forno|fatia|queijo;Hambúrguer:pão|lanchonete|carne;Brigadeiro:aniversário|granulado|doce;Coxinha:salgado|frango|festa;Pastel:feira|frito|caldo de cana;Açaí:roxo|granola|tigela;Sushi:japonês|peixe|palitinho;Lasanha:forno|camadas|domingo;Feijoada:sábado|preto|panela;Pão de queijo:Minas|café da manhã|bolinha;Churrasco:carvão|domingo|espeto;Pipoca:cinema|milho|panela;Sorvete:gelado|casquinha|verão;Tapioca:nordeste|branca|recheio;Miojo:três minutos|tempero|rápido;Cachorro-quente:salsicha|pão|ketchup;Batata frita:palito|crocante|ketchup;Esfiha:árabe|forno|aberta;Panqueca:enrolada|molho|massa fina;Strogonoff:batata palha|creme|arroz;Bolo de cenoura:cobertura|laranja|lanche da tarde;Chocolate:Páscoa|doce|marrom;Salada:verde|dieta|folha;Ovo frito:gema|frigideira|café da manhã;Torta de limão:azedo|merengue|sobremesa;Arroz e feijão:almoço|prato feito|todo dia;Pudim:calda|leite condensado|sobremesa;Nuggets:empanado|frango|lanche infantil'},
+  lugares:{n:'Lugares',w:'Praia:areia|sol|guarda-sol;Escola:aula|mochila|professor;Shopping:lojas|escada rolante|praça de alimentação;Hospital:maca|branco|emergência;Cinema:tela|escuro|pipoca;Aeroporto:mala|embarque|avião;Academia:peso|suor|treino;Padaria:pão|manhã|balcão;Igreja:domingo|banco|silêncio;Estádio:torcida|arquibancada|gol;Biblioteca:livros|silêncio|estante;Farmácia:remédio|receita|balcão;Parque de diversões:montanha-russa|fila|algodão-doce;Zoológico:jaula|animais|passeio;Supermercado:carrinho|fila|prateleira;Restaurante:cardápio|garçom|mesa;Delegacia:boletim|viatura|polícia;Piscina:cloro|mergulho|boia;Fazenda:roça|curral|trator;Acampamento:barraca|fogueira|mato;Museu:quadro|história|visita;Balada:música alta|fila|noite;Rodoviária:ônibus|passagem|mala;Barbearia:cadeira|navalha|corte;Hotel:quarto|recepção|chave;Posto de gasolina:bomba|carro|conveniência;Lan house:computador|jogo|hora;Feira:barraca|pastel|grito'},
+  animais:{n:'Animais',w:'Cachorro:latido|coleira|osso;Gato:miau|bigode|preguiçoso;Elefante:tromba|grande|cinza;Girafa:pescoço|alta|manchas;Tubarão:mar|dentes|nadadeira;Pinguim:gelo|preto e branco|andar engraçado;Macaco:banana|árvore|pulo;Leão:juba|rei|savana;Cobra:veneno|rasteja|escamas;Papagaio:fala|verde|penas;Tartaruga:casco|lenta|ovos;Vaca:leite|fazenda|mancha;Cavalo:sela|galope|crina;Galinha:ovo|cocoricó|quintal;Polvo:tentáculos|tinta|mar;Jacaré:rio|boca grande|pântano;Coruja:noite|olhos grandes|sábia;Formiga:fila|açúcar|pequena;Abelha:mel|ferrão|zumbido;Golfinho:inteligente|mar|salto;Capivara:rio|tranquila|meme;Urso:hiberna|mel|abraço;Lobo:uivo|lua|matilha;Sapo:lagoa|pula|príncipe;Camelo:deserto|corcova|sede;Pato:lago|quack|amarelo;Barata:nojo|chinelo|voa;Hamster:rodinha|gaiola|bochecha'},
+  objetos:{n:'Objetos',w:'Celular:tela|bateria|notificação;Guarda-chuva:chuva|abre e fecha|cabo;Escova de dente:pasta|banheiro|manhã;Travesseiro:cama|fronha|macio;Controle remoto:sofá|pilha|canal;Mochila:costas|zíper|escola;Óculos:lente|grau|rosto;Chave:porta|trancar|perder;Relógio:hora|pulso|ponteiro;Tesoura:cortar|papel|ponta;Espelho:reflexo|banheiro|vidro;Fone de ouvido:música|fio|orelha;Carregador:tomada|bateria|cabo;Vassoura:chão|limpeza|bruxa;Garrafa:água|tampa|plástico;Lápis:apontador|escrever|borracha;Geladeira:gelado|cozinha|porta;Ventilador:calor|hélice|vento;Cadeira:sentar|pernas|mesa;Câmera:foto|lente|flash;Micro-ondas:esquentar|apito|pipoca;Bola:redonda|chute|quadra;Vela:fogo|aniversário|cera;Martelo:prego|bater|ferramenta;Carteira:dinheiro|bolso|documento;Chinelo:pé|praia|borracha;Videogame:controle|fase|jogar;Secador:cabelo|vento quente|barulho'},
+  profissoes:{n:'Profissões',w:'Médico:jaleco|consulta|receita;Professor:aula|prova|quadro;Bombeiro:fogo|mangueira|sirene;Policial:farda|viatura|prender;Cozinheiro:panela|avental|tempero;Piloto:avião|cabine|céu;Dentista:dente|broca|cadeira;Youtuber:vídeo|inscrito|câmera;Jogador de futebol:gol|chuteira|campo;Advogado:tribunal|terno|processo;Motorista de app:corrida|avaliação|carro;Cabeleireiro:tesoura|salão|corte;Pedreiro:obra|tijolo|cimento;Astronauta:espaço|foguete|capacete;Mágico:cartola|truque|coelho;Palhaço:nariz vermelho|circo|risada;Garçom:bandeja|gorjeta|pedido;Veterinário:animal|vacina|clínica;Programador:código|computador|bug;Cantor:microfone|palco|voz;Fotógrafo:câmera|clique|ensaio;Juiz:martelo|sentença|toga;Enfermeiro:injeção|plantão|hospital;Carteiro:cartas|correio|entrega;Streamer:live|chat|jogo;Salva-vidas:praia|apito|boia;Entregador:moto|pedido|caixa;DJ:festa|som|mixagem'},
+  esportes:{n:'Esportes',w:'Futebol:gol|bola|campo;Vôlei:rede|saque|bloqueio;Basquete:cesta|quique|alto;Natação:piscina|touca|braçada;Skate:manobra|rodinha|pista;Surfe:onda|prancha|mar;Tênis:raquete|quadra|saque;Boxe:luva|ringue|soco;Judô:quimono|faixa|tatame;Corrida:tênis|maratona|chegada;Ciclismo:pedal|capacete|bike;Handebol:mão|gol|quadra;Xadrez:rei|tabuleiro|xeque;Futsal:quadra|bola pesada|ginásio;Ginástica:salto|flexível|colchão;Golfe:taco|buraco|grama;Beach tennis:areia|raquete|praia;Escalada:corda|parede|subir;Patinação:rodas|gelo|equilíbrio;Karatê:faixa preta|golpe|quimono;Pingue-pongue:mesa|bolinha|raquete;Boliche:pinos|strike|sapato;Sinuca:taco|caçapa|bola;Queimada:bola|escola|acertar;Jiu-jítsu:tatame|finalização|faixa;Paraquedismo:avião|queda|altura;Motocross:terra|moto|salto;Esgrima:espada|máscara|toque'},
+  escola:{n:'Escola',w:'Prova:nota|caneta|nervoso;Recreio:intervalo|lanche|sinal;Lousa:giz|apagador|parede;Caderno:folhas|anotação|espiral;Diretor:sala|bronca|chefe;Uniforme:camiseta|logo|igual;Lição de casa:tarefa|fazer em casa|esquecer;Educação física:quadra|tênis|suor;Cantina:lanche|fila|salgado;Chamada:nome|presente|lista;Formatura:beca|diploma|festa;Feira de ciências:projeto|vulcão|apresentação;Boletim:notas|pais|bimestre;Estojo:lápis|zíper|caneta;Excursão:ônibus|passeio|autorização;Recuperação:nota baixa|segunda chance|férias;Trabalho em grupo:equipe|apresentação|ninguém faz;Inspetor:corredor|apito|bronca;Colar na prova:escondido|papelzinho|risco;Apostila:livro|exercício|página;Grêmio:eleição|alunos|chapa;Fila do lanche:espera|recreio|empurra-empurra;Corretivo:branco|erro|caneta;Calculadora:conta|números|bateria;Aula de matemática:equação|número|conta;Reunião de pais:professor|notas|medo;Mochila de rodinha:puxar|barulho|criança;Simulado:vestibular|prova|treino'},
+  role:{n:'Rolê',w:'Karaokê:microfone|desafinado|letra;Festa junina:quadrilha|pipoca|fogueira;Aniversário surpresa:escondido|bolo|grito;Show:palco|ingresso|multidão;Festa do pijama:colchão|madrugada|filme;Rodízio:garçom|à vontade|espeto;Fogueira:lenha|calor|noite;Churrasco:carne|carvão|piscina;Viagem de ônibus:estrada|poltrona|parada;Balada:música|fila|noite;Luau:praia|violão|lua;Jogo de cartas:baralho|truco|mesa;Rolê no shopping:lojas|praça de alimentação|cinema;Amigo secreto:presente|sorteio|Natal;Pagode:samba|cavaquinho|roda;Campeonato de videogame:controle|chaveamento|final;Pescaria:vara|isca|paciência;Piquenique:toalha|cesta|grama;Maratona de série:sofá|episódio|madrugada;Quermesse:barraca|igreja|prenda;Casamento:noiva|igreja|festa;Chá revelação:azul ou rosa|bebê|balão;Réveillon:branco|fogos|meia-noite;Carnaval:fantasia|bloco|confete;Cinema com a galera:pipoca|ingresso|filme;Pizza de madrugada:fome|delivery|fatia;Trilha:mato|tênis|cachoeira;Parque aquático:tobogã|boia|piscina'}
 };
+for(const k in CATS)CATS[k].w=CATS[k].w.split(';').map(e=>{const [w,h]=e.split(':');return{w,h:h.split('|')}});
 const AV=['#4cc3ff','#ffd166','#ff8fab','#7ee0b5','#c3b5ff','#ffb26b','#9fe2ff','#dfe6f2'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -363,8 +373,9 @@ document.addEventListener('click',e=>{if(!e.target.closest('.snd'))return;mute=!
 setSnd();
 
 /* estado salvo no aparelho */
-let st={n:8,names:[],grupo:'',imp:2,cats:['comidas','lugares','animais','objetos'],dica:true,placar:{},usadas:[]};
+let st={n:8,names:[],grupo:'',imp:2,cats:['comidas','lugares','animais','objetos'],dica:'rel',placar:{},usadas:[]};
 try{const s=JSON.parse(localStorage.getItem('imp-local')||'null');if(s&&s.n)st=Object.assign(st,s)}catch(e){}
+if(st.dica===true||st.dica===undefined)st.dica='rel';if(st.dica===false)st.dica='nada';if(!['rel','cat','nada'].includes(st.dica))st.dica='rel';
 const save=()=>{try{localStorage.setItem('imp-local',JSON.stringify(st))}catch(e){}};
 function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));window.scrollTo(0,0)}
 function again(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
@@ -451,9 +462,10 @@ const maxImp=()=>Math.max(1,Math.floor((st.n-1)/3));
 function renderConfig(){
   st.imp=Math.min(Math.max(1,st.imp),maxImp());$('i-n').textContent=st.imp;
   $('imp-tip').textContent=st.n>=8?(st.imp===1?'Com 8+ jogadores, 2 deixa mais difícil':`Máximo ${maxImp()} para ${st.n} jogadores`):`Máximo ${maxImp()} para ${st.n} jogadores`;
-  $('dica').setAttribute('aria-checked',st.dica?'true':'false');renderCats();
+  drawDica();renderCats();
 }
-function catList(){return [...Object.entries(CATS).map(([id,c])=>({id,n:c.n,w:c.w,mine:false})),...minhas.map(c=>({id:'u:'+c.id,n:c.nome,w:c.palavras,mine:true}))]}
+function parseLine(l){const k=l.indexOf(':');if(k<1)return{w:l.trim(),h:[]};return{w:l.slice(0,k).trim(),h:l.slice(k+1).split(/,|\|/).map(x=>x.trim()).filter(Boolean)}}
+function catList(){return [...Object.entries(CATS).map(([id,c])=>({id,n:c.n,w:c.w,mine:false})),...minhas.map(c=>({id:'u:'+c.id,n:c.nome,w:c.palavras.map(parseLine).filter(x=>x.w),mine:true}))]}
 function renderCats(){
   const all=catList(),ids=new Set(all.map(c=>c.id));st.cats=st.cats.filter(id=>ids.has(id));
   $('cats').innerHTML=all.map(c=>`<button class="ct${c.mine?' mine':''}${st.cats.includes(c.id)?' on':''}" data-c="${esc(c.id)}" aria-pressed="${st.cats.includes(c.id)}">${c.mine?'⭐ ':''}${esc(c.n)} <small>${c.w.length}</small></button>`).join('')+
@@ -470,9 +482,11 @@ $('cats').addEventListener('click',e=>{
 });
 $('i-minus').onclick=()=>{if(st.imp<=1){sfx.err();again($('impbox'),'wig');return}st.imp--;save();sfx.down();renderConfig();again($('i-n'),'pop')};
 $('i-plus').onclick=()=>{if(st.imp>=maxImp()){sfx.err();again($('impbox'),'wig');toast(`Com ${st.n} jogadores, no máximo ${maxImp()} impostor${maxImp()>1?'es':''}`);return}st.imp++;save();sfx.up();renderConfig();again($('i-n'),'pop')};
-$('dica').onclick=()=>{st.dica=!st.dica;save();sfx.click();$('dica').setAttribute('aria-checked',st.dica?'true':'false')};
+const DTIP={rel:'O impostor recebe uma palavra ligada à secreta (ex.: Pastel → "feira"). Mais fácil para ele.',cat:'O impostor só sabe a categoria (ex.: Comidas). Equilibrado.',nada:'O impostor não sabe nada. Modo difícil!'};
+function drawDica(){document.querySelectorAll('#dica [data-d]').forEach(b=>b.setAttribute('aria-checked',b.dataset.d===st.dica?'true':'false'));$('dica-tip').textContent=DTIP[st.dica]}
+$('dica').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;st.dica=b.dataset.d;save();sfx.click();drawDica()});
 let editCat=null;
-function parseWords(t){const seen=new Set();return t.split(/\n|,|;/).map(s=>s.trim().replace(/\s+/g,' ')).filter(s=>s&&s.length<=40&&!seen.has(s.toLowerCase())&&seen.add(s.toLowerCase()))}
+function parseWords(t){const seen=new Set();return t.split(/\n/).map(s=>s.trim().replace(/\s+/g,' ')).filter(s=>{const w=parseLine(s).w.toLowerCase();return w&&s.length<=120&&!seen.has(w)&&seen.add(w)})}
 function openCat(c){
   if(!db()){toast('Entre na sua conta para criar categorias');return}
   if(kErr){toast(kErr);sfx.err();return}
@@ -501,7 +515,7 @@ $('km-l').addEventListener('click',e=>{
 let G=null,idx=0,busy=false,lockT=0;
 function pickWord(){
   const cats=catList().filter(c=>st.cats.includes(c.id));
-  const pool=cats.flatMap(c=>c.w.map(w=>({w,c:c.n})));
+  const pool=cats.flatMap(c=>c.w.map(x=>({w:x.w,h:x.h,c:c.n})));
   let fresh=pool.filter(p=>!st.usadas.includes(p.w));
   if(!fresh.length){st.usadas=[];fresh=pool}
   const p=fresh[crypto.getRandomValues(new Uint32Array(1))[0]%fresh.length];
@@ -511,8 +525,10 @@ function start(){
   if(!st.cats.length){renderCats();show('v-config');return}
   const names=st.names.slice(0,st.n),nImp=Math.min(st.imp,maxImp());
   const impSet=new Set(shuffle([...names]).slice(0,nImp));
-  const {w,c}=pickWord();
+  const {w,c,h}=pickWord(),hints=shuffle([...h]);let hi=0;
   G={word:w,cat:c,dica:st.dica,players:shuffle(names.map(n=>({name:n,imp:impSet.has(n),out:false}))),round:1,elim:[],over:false};
+  /* cada impostor recebe uma dica diferente (se houver dicas suficientes) */
+  G.players.forEach(p=>{if(p.imp)p.hint=hints.length?hints[hi++%hints.length]:''});
   idx=0;busy=false;sfx.win();show('v-deal');showCard(true);
 }
 function dots(){$('cnt').innerHTML=G.players.map((_,i)=>`<i class="${i<idx?'ok':i===idx?'now':''}"></i>`).join('')}
@@ -528,7 +544,8 @@ function showCard(first){
   const others=G.players.filter(x=>x.imp&&x.name!==p.name).map(x=>x.name);
   if(p.imp){f.className='face f-front imp';
     f.innerHTML=`<div class="pn">${esc(p.name)}, você é...</div>${mImp()}<div class="word">IMPOSTOR</div>`+
-      (G.dica?`<div class="hintc">Dica: a categoria é <b>${esc(G.cat)}</b></div>`:`<div class="hintc">Sem dica: se vira! 😈</div>`)+
+      (G.dica==='rel'&&p.hint?`<div class="hintc big">Sua dica: <b>${esc(p.hint)}</b></div><div class="rd">Tem a ver com a palavra secreta. Use de primeira palavra se precisar.</div>`
+       :G.dica!=='nada'?`<div class="hintc">Dica: a categoria é <b>${esc(G.cat)}</b></div>`:`<div class="hintc">Sem dica: se vira! 😈</div>`)+
       `<div class="rd">${others.length?`Seu parceiro: <b>${others.map(esc).join(', ')}</b>. `:''}Finja que sabe a palavra e não seja pego.</div>`;
   }else{f.className='face f-front inn';
     f.innerHTML=`<div class="pn">${esc(p.name)}, a palavra é...</div>${mInn()}<div class="word">${esc(G.word)}</div><div class="lbl">Categoria: ${esc(G.cat)}</div><div class="rd">Fale algo ligado a ela, sem entregar demais.</div>`;}
