@@ -19,6 +19,7 @@ supabase/               → SQL das tabelas
 assets/js/config.js     → URL e anon key do Supabase  ← preencher
 assets/js/auth.js       → cliente Supabase e funções de login
 assets/js/palavras.js   → lista de palavras + dicas (Impostor e Palavra Proibida)
+assets/js/musica.js     → música de fundo das partidas (arquivos em assets/musica/)
 assets/                 → logo e ícones
 vercel.json             → URLs limpas (/cidade-dorme)
 ```
