@@ -529,10 +529,22 @@ function confetti(){
 
 /* sorteio */
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const rnd=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;
+/* memória das últimas 3 rodadas (por nome): quem acabou de ter uma função tem bem menos chance de repetir.
+   Pode repetir, mas fica raro. */
+function hist(){try{return JSON.parse(localStorage.getItem('cd-hist')||'{}')}catch(e){return{}}}
+function peso(h,k){let w=1;if(!h)return w;
+  if(h[0]===k)w*=.1;else if(h[1]===k)w*=.35;else if(h[2]===k)w*=.7;
+  if(h[0]&&h[0]!=='civil')w*=.5;return w}
 function start(){
-  const pool=[];SPECIAL.forEach(k=>{for(let i=0;i<st.cnt[k];i++)pool.push(k)});
-  while(pool.length<st.n)pool.push('civil');
-  shuffle(pool);deal=shuffle(st.names.slice(0,st.n).map((name,i)=>({name,role:pool[i]})));
+  const H=hist(),players=st.names.slice(0,st.n).map(name=>({name,role:'civil'}));
+  const slots=[];SPECIAL.forEach(k=>{for(let i=0;i<st.cnt[k];i++)slots.push(k)});shuffle(slots);
+  let livres=players.slice();
+  for(const k of slots){const ws=livres.map(p=>peso(H[chave(p.name)],k));let r=rnd()*ws.reduce((a,b)=>a+b,0),j=0;
+    while(j<ws.length-1&&(r-=ws[j])>0)j++;livres[j].role=k;livres.splice(j,1)}
+  players.forEach(p=>{const c=chave(p.name);H[c]=[p.role,...(H[c]||[])].slice(0,3)});
+  try{localStorage.setItem('cd-hist',JSON.stringify(H))}catch(e){}
+  deal=shuffle(players);
   idx=0;setList(false);sfx.win();show('v-deal');showCard(true);
 }
 function dots(){$('cnt').innerHTML=deal.map((_,i)=>`<i class="${i<idx?'ok':i===idx?'now':''}"></i>`).join('')}
