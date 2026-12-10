@@ -337,7 +337,8 @@ const SPECIAL=['assassino','medico','detetive','narrador'];
 const AV=['#4cc3ff','#ffd166','#ff8fab','#7ee0b5','#c3b5ff','#ffb26b','#9fe2ff','#dfe6f2'];
 const $=id=>document.getElementById(id);
 /* verso de carta personalizado por jogador (nome sem acento/maiúscula) */
-const VERSOS={lhe:'/cidade-dorme/cartas/verso-lhe.webp'};
+const V_LHE='/cidade-dorme/cartas/verso-lhe.webp';
+const VERSOS={lhe:V_LHE,lhama:V_LHE,henric:V_LHE,henrique:V_LHE};
 const chave=n=>String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pic=k=>ROLES[k].img?`<img src="${ROLES[k].img}" alt=""${ROLES[k].encaixe==='inteira'?' class="ct"':''}>`:mascot(k);
