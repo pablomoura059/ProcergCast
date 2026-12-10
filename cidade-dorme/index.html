@@ -149,6 +149,12 @@ h1 span{display:inline-block;animation:bob 2.4s ease-in-out infinite;background:
 .f-back::before{content:"";position:absolute;inset:8px;border-radius:17px;border:2px solid rgba(76,195,255,.35);
   background:repeating-linear-gradient(0deg,transparent 0 14px,rgba(76,195,255,.08) 14px 15px),repeating-linear-gradient(90deg,transparent 0 14px,rgba(76,195,255,.08) 14px 15px)}
 .f-back>*{position:relative}
+.f-back .bimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:none}
+.f-back.foto{justify-content:flex-end;padding-bottom:22px}
+.f-back.foto .bimg{display:block}
+.f-back.foto::before{z-index:1;background:linear-gradient(transparent 60%,rgba(11,18,32,.85))}
+.f-back.foto .tap{z-index:2;background:rgba(11,18,32,.7);backdrop-filter:blur(4px)}
+.f-back.foto .q,.f-back.foto .lg{display:none}
 .f-back .lg{width:58%;opacity:.95;mix-blend-mode:lighten;margin-bottom:8px}
 .f-back .q{font-size:min(28vw,120px);font-weight:900;font-style:italic;line-height:1;color:var(--blue);text-shadow:0 5px 0 var(--blue2),0 0 40px rgba(76,195,255,.6);animation:qw 1.6s ease-in-out infinite}
 @keyframes qw{50%{transform:scale(1.1) rotate(6deg)}}
@@ -268,7 +274,7 @@ h1 span{display:inline-block;animation:bob 2.4s ease-in-out infinite;background:
   <div class="stage">
     <div class="card idle" id="card" role="button" tabindex="0" aria-label="Virar carta">
       <div class="in">
-        <div class="face f-back"><img class="lg" src="/assets/logo-sm.webp" alt=""><div class="q">?</div><div class="tap" id="tap">Toque para revelar</div></div>
+        <div class="face f-back" id="back"><img class="bimg" src="/cidade-dorme/cartas/verso-lhe.webp" alt=""><img class="lg" src="/assets/logo-sm.webp" alt=""><div class="q">?</div><div class="tap" id="tap">Toque para revelar</div></div>
         <div class="face f-front" id="front"></div>
       </div>
     </div>
@@ -330,6 +336,9 @@ for(const k in ROLES)Object.assign(ROLES[k],CARTAS[k]||{});
 const SPECIAL=['assassino','medico','detetive','narrador'];
 const AV=['#4cc3ff','#ffd166','#ff8fab','#7ee0b5','#c3b5ff','#ffb26b','#9fe2ff','#dfe6f2'];
 const $=id=>document.getElementById(id);
+/* verso de carta personalizado por jogador (nome sem acento/maiúscula) */
+const VERSOS={lhe:'/cidade-dorme/cartas/verso-lhe.webp'};
+const chave=n=>String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pic=k=>ROLES[k].img?`<img src="${ROLES[k].img}" alt=""${ROLES[k].encaixe==='inteira'?' class="ct"':''}>`:mascot(k);
 for(const k in ROLES)if(ROLES[k].img){const im=new Image();im.src=ROLES[k].img}
@@ -535,6 +544,7 @@ function showCard(first){
   lockT=setTimeout(()=>{c.classList.remove('lock');$('tap').textContent='Toque para revelar'},first?300:1100);
   $('ok').disabled=true;dots();
   $('pass-hint').textContent=idx===0?'Quem começa é':'Passe o celular para';
+  {const v=VERSOS[chave(p.name)],b=$('back');b.classList.toggle('foto',!!v);if(v)b.querySelector('.bimg').src=v}
   $('who').textContent=p.name;again($('who'),'in');
   const f=$('front');f.style.background=`radial-gradient(circle at 50% 30%,${r.c},${r.c2} 85%)`;
   f.innerHTML=`<div class="pn">${esc(p.name)}, você é...</div><div class="art">${pic(p.role)}</div><div class="rn">${r.n}</div>${r.apelido?`<div class="ap">${esc(r.apelido)}</div>`:''}<div class="rd">${r.d}</div>`;
