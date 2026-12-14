@@ -177,7 +177,7 @@ end $$;
 
 create or replace function public._tenta_avancar(p_sala uuid) returns void
 language plpgsql security definer set search_path = '' as $$
-declare s public.salas; r int; d int; completo boolean; vit uuid; vnome text; vfunc text; salvo boolean;
+declare s public.salas; r int; d int; completo boolean; vit uuid; vnome text; vfunc text; salvo boolean; nv int; nn int;
         t1 uuid; n1 int; n2 int; placar text; pulos int;
 begin
   select * into s from public.salas where id = p_sala for update;
@@ -193,11 +193,16 @@ begin
     into completo;
     if not completo and now() < s.fase_ate then return; end if;
     -- vítima: a mais escolhida pelos assassinos vivos (empate: sorteio)
-    select a.alvo into vit from public.acoes a
+    select a.alvo, count(*) into vit, nv from public.acoes a
       join public.partida k on k.sala = a.sala and k.rodada = a.rodada and k.user_id = a.user_id and k.vivo
       join public.partida v on v.sala = a.sala and v.rodada = a.rodada and v.user_id = a.alvo and v.vivo
       where a.sala = p_sala and a.rodada = r and a.dia = d and a.tipo = 'matar'
       group by a.alvo order by count(*) desc, random() limit 1;
+    -- assassino pode escolher "não matar ninguém" (alvo vazio): se empatar ou ganhar, ninguém morre
+    select count(*) into nn from public.acoes a
+      join public.partida k on k.sala = a.sala and k.rodada = a.rodada and k.user_id = a.user_id and k.vivo
+      where a.sala = p_sala and a.rodada = r and a.dia = d and a.tipo = 'matar' and a.alvo is null;
+    if vit is not null and nn >= nv then vit := null; end if;
     salvo := vit is not null and exists (select 1 from public.acoes a
       join public.partida k on k.sala = a.sala and k.rodada = a.rodada and k.user_id = a.user_id and k.vivo
       where a.sala = p_sala and a.rodada = r and a.dia = d and a.tipo = 'salvar' and a.alvo = vit);
@@ -283,7 +288,7 @@ begin
   return r;
 end $$;
 
--- ação da noite: assassino → matar · médico → salvar · detetive → investigar (resposta na hora: em casa = civil, na rua = tem função)
+-- ação da noite: assassino → matar (ou ninguém, com alvo vazio) · médico → salvar (a si mesmo só 1 vez) · detetive → investigar (resposta na hora: em casa = civil, na rua = tem função)
 create or replace function public.acao_noite(p_sala uuid, p_alvo uuid) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare s public.salas; f text; t text; res boolean;
@@ -294,9 +299,13 @@ begin
   select c.funcao into f from public.cartas c join public.partida p using (sala, rodada, user_id)
     where c.sala = p_sala and c.rodada = s.rodada and c.user_id = auth.uid() and p.vivo;
   if f is null then raise exception 'voce_morreu'; end if;
-  if not exists (select 1 from public.partida where sala = p_sala and rodada = s.rodada and user_id = p_alvo and vivo) then raise exception 'alvo_invalido'; end if;
   t := case f when 'assassino' then 'matar' when 'medico' then 'salvar' when 'detetive' then 'investigar' end;
   if t is null then raise exception 'sem_acao'; end if;
+  if p_alvo is null and t <> 'matar' then raise exception 'alvo_invalido'; end if;  -- só o assassino pode "não matar ninguém"
+  if p_alvo is not null and not exists (select 1 from public.partida where sala = p_sala and rodada = s.rodada and user_id = p_alvo and vivo) then raise exception 'alvo_invalido'; end if;
+  -- médico só pode se salvar uma vez por partida
+  if t = 'salvar' and p_alvo = auth.uid() and exists (select 1 from public.acoes where sala = p_sala and rodada = s.rodada and dia < s.dia
+       and user_id = auth.uid() and tipo = 'salvar' and alvo = auth.uid()) then raise exception 'ja_se_salvou'; end if;
   if t in ('matar','investigar') and p_alvo = auth.uid() then raise exception 'alvo_invalido'; end if;
   if t = 'investigar' then
     if exists (select 1 from public.acoes where sala = p_sala and rodada = s.rodada and dia = s.dia and user_id = auth.uid() and tipo = 'investigar') then

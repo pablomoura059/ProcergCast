@@ -524,8 +524,8 @@ const CARTAS={
   civil:{img:'/cidade-dorme/cartas/civil.webp',apelido:'',encaixe:'inteira'}
 };
 const ROLES={
-  assassino:{n:'Assassino',pl:'Assassinos',c:'#ff4d6d',c2:'#8f1530',d:'À noite, escolhe uma vítima. Não se entregue!',s:'Ataca à noite'},
-  medico:{n:'Médico',pl:'Médicos',c:'#22c99a',c2:'#0b6b55',d:'À noite, escolhe alguém para salvar. Pode ser você!',s:'Salva alguém'},
+  assassino:{n:'Assassino',pl:'Assassinos',c:'#ff4d6d',c2:'#8f1530',d:'À noite, escolhe uma vítima (ou poupa todo mundo). Não se entregue!',s:'Ataca à noite'},
+  medico:{n:'Médico',pl:'Médicos',c:'#22c99a',c2:'#0b6b55',d:'À noite, escolhe alguém para salvar. Pode se salvar uma única vez na partida.',s:'Salva alguém'},
   detetive:{n:'Detetive',pl:'Detetives',c:'#4cc3ff',c2:'#14559b',d:'À noite, investiga alguém: descobre se estava em casa (civil) ou na rua (tem função).',s:'Investiga'},
   narrador:{n:'Narrador',pl:'Narrador',c:'#f5b83d',c2:'#8a5a06',d:'Você não joga: conduz as noites e conta o que aconteceu.',s:'Opcional, máx. 1',max:1},
   civil:{n:'Civil',pl:'Civis',c:'#7b8fb8',c2:'#2b3a5e',d:'Durma à noite. De dia, descubra e vote no assassino!',s:'Completa o resto'}
@@ -798,7 +798,7 @@ const api=()=>window.cdOn;
 const meId=()=>api()&&api().user.id;
 const ERR_ON={sala_nao_existe:'Sala não encontrada. Confere o código 🤔',nome_repetido:'Já tem alguém com esse nome na sala. Muda um pouquinho!',
   sala_cheia:'A sala já está cheia (20 jogadores).',nome_invalido:'Escreva seu nome (até 16 letras).',so_anfitriao:'Só quem criou a sala pode fazer isso.',
-  poucos_jogadores:'Gente de menos! Partida online precisa de pelo menos 4 (só cartas: 3).',partida_em_andamento:'Tem uma partida rolando. Encerre antes.',fora_da_hora:'Agora não é hora disso.',tempo_acabou:'O tempo acabou! ⏰',voce_morreu:'Você está fora da partida 💀',alvo_invalido:'Não dá pra escolher essa pessoa.',sem_acao:'Sua carta não tem ação à noite.',ja_investigou:'Você já investigou alguém esta noite.',sem_assassino:'Precisa de pelo menos 1 assassino! 🔪',
+  ja_se_salvou:'Você já se salvou uma vez nesta partida 💉 Agora só pode proteger outra pessoa.',poucos_jogadores:'Gente de menos! Partida online precisa de pelo menos 4 (só cartas: 3).',partida_em_andamento:'Tem uma partida rolando. Encerre antes.',fora_da_hora:'Agora não é hora disso.',tempo_acabou:'O tempo acabou! ⏰',voce_morreu:'Você está fora da partida 💀',alvo_invalido:'Não dá pra escolher essa pessoa.',sem_acao:'Sua carta não tem ação à noite.',ja_investigou:'Você já investigou alguém esta noite.',sem_assassino:'Precisa de pelo menos 1 assassino! 🔪',
   cartas_demais:'Tem mais cartas do que jogadores!',assassinos_demais:'Assassinos demais! Eles precisam ser minoria.',sem_login:'Entre na sua conta de novo.'};
 function errOn(e){const m=(e&&(e.message||e.code))||'';for(const k in ERR_ON)if(m.includes(k))return ERR_ON[k];
   if(/fetch|network|Failed/i.test(m))return 'Sem conexão. Tente de novo.';
@@ -1003,10 +1003,11 @@ function podeAlvo(p){
   const e=eu();if(!e||!e.vivo||!p.vivo)return false;
   if(on.fase==='votacao')return p.user_id!==meId();
   if(on.fase==='noite'&&on.minha){const f=on.minha.funcao;
-    if(f==='medico')return true;
+    if(f==='medico')return p.user_id!==meId()||!jaMeSalvei();
     if(f==='detetive')return p.user_id!==meId()&&!minhaAcao('investigar');
     if(f==='assassino')return p.user_id!==meId()&&!on.parceiros.some(x=>x.user_id===p.user_id)}
   return false}
+function jaMeSalvei(){return on.acoes.some(a=>a.user_id===meId()&&a.tipo==='salvar'&&a.alvo===meId()&&a.dia<on.dia)}
 function setH(id,h){const el=$(id);if(el._h!==h){el._h=h;el.innerHTML=h}}
 function renderJogo(){
   if(!emJogo())return;
@@ -1034,10 +1035,10 @@ function renderJogo(){
   else if(on.fase==='noite'){
     if(f==='civil')ins='😴 Você é civil. Feche os olhos e espere o dia chegar…';
     else{const a=minhaAcao(ACAO[f].t);
-      if(f==='assassino'){ins=a?`🔪 Você escolheu <b>${esc(nomeDe(a.alvo))}</b>. Pode trocar até o tempo acabar.`:'🔪 Escolha quem eliminar esta noite.';
+      if(f==='assassino'){ins=a?(a.alvo?`🔪 Você escolheu <b>${esc(nomeDe(a.alvo))}</b>. Pode trocar até o tempo acabar.`:'🙅 Você decidiu <b>não matar ninguém</b> esta noite. Pode mudar de ideia até o tempo acabar.'):'🔪 Escolha quem eliminar esta noite… ou poupe todo mundo 🙅';
         const pa=on.acoes.filter(x=>x.tipo==='matar'&&x.dia===on.dia&&x.user_id!==meId());
-        if(pa.length)ins+=`<div class="det">${pa.map(x=>`<span>🤝 ${esc(nomeDe(x.user_id))} → ${esc(nomeDe(x.alvo))}</span>`).join('')}</div>`}
-      if(f==='medico')ins=a?`💉 Você vai proteger <b>${esc(nomeDe(a.alvo))}</b>. Pode trocar até o tempo acabar.`:'💉 Escolha quem salvar esta noite (pode ser você).';
+        if(pa.length)ins+=`<div class="det">${pa.map(x=>`<span>🤝 ${esc(nomeDe(x.user_id))} → ${x.alvo?esc(nomeDe(x.alvo)):'ninguém 🙅'}</span>`).join('')}</div>`}
+      if(f==='medico')ins=a?`💉 Você vai proteger <b>${esc(nomeDe(a.alvo))}</b>. Pode trocar até o tempo acabar.`:(jaMeSalvei()?'💉 Escolha quem salvar esta noite. Você já usou sua autoproteção, agora só pode salvar outra pessoa.':'💉 Escolha quem salvar esta noite. Você pode se salvar <b>uma única vez</b> na partida.');
       if(f==='detetive')ins=a?`🔎 <b>${esc(nomeDe(a.alvo))}</b> ${a.resultado?'<b style="color:#ffd166">estava na rua 🚶👀</b>':'estava em casa 🏠'}`:'🔎 Escolha alguém pra investigar: você vai saber se a pessoa estava em casa 🏠 ou na rua 🚶 esta noite.'}}
   else if(on.fase==='dia'){ins='🗣️ Hora de conversar no chat! Quem tá suspeito? 🤨';if(on.prog)ins+=`<div class="det"><span>🙋 ${on.prog.prontos} de ${on.prog.vivos} prontos pra votar</span></div>`}
   else if(on.fase==='votacao'){const a=minhaAcao('votar');ins=(a?(a.alvo?`🗳️ Seu voto: <b>${esc(nomeDe(a.alvo))}</b>. Dá pra mudar até acabar o tempo.`:'🗳️ Você pulou o voto.'):'🗳️ Toque em quem você quer eliminar e confirme.')+' 🤫 O voto é secreto. Se "pular" empatar ou ganhar do mais votado, ninguém sai.';
@@ -1057,6 +1058,7 @@ function renderJogo(){
   if(e&&e.vivo&&on.sel){const n=esc(nomeDe(on.sel));
     if(on.fase==='votacao')acts=`<button class="big" id="jg-ok">🗳️ Votar em ${n}</button>`;
     else if(on.fase==='noite'&&ACAO[f])acts=`<button class="big" id="jg-ok">${ACAO[f].v} ${n}</button>`}
+  if(e&&e.vivo&&on.fase==='noite'&&f==='assassino'){const a=minhaAcao('matar');if(!(a&&!a.alvo))acts+='<button class="ghost" id="jg-nada">🙅 Não matar ninguém hoje</button>'}
   if(e&&e.vivo&&on.fase==='votacao'&&!(minhaAcao('votar')&&!minhaAcao('votar').alvo))acts+='<button class="ghost" id="jg-pula">🤷 Pular voto</button>';
   if(e&&e.vivo&&on.fase==='dia')acts+=minhaAcao('pronto')?'<button class="ghost" id="jg-pr0">✋ Ainda não tô pronto</button>':'<button class="big" id="jg-pr1">🙋 Pronto pra votar</button>';
   setH('jg-acts',acts);
@@ -1087,6 +1089,9 @@ $('jg-acts').addEventListener('click',e=>{
     if(error){toast(errOn(error));sfx.err();return}
     on.acoes=on.acoes.filter(a=>!(a.user_id===meId()&&a.dia===on.dia&&a.tipo==='pronto'));if(on1)on.acoes.push({dia:on.dia,user_id:meId(),tipo:'pronto',alvo:null});
     if(on.prog)on.prog.prontos+=on1?1:-1;on1?sfx.up():sfx.down();avisaMudou();renderJogo();refresh()});
+  if(b.id==='jg-nada')comBotao(b,'…',async()=>{const {error}=await api().sb.rpc('acao_noite',{p_sala:on.id,p_alvo:null});if(error){toast(errOn(error));sfx.err();return}
+    on.acoes=on.acoes.filter(a=>!(a.user_id===meId()&&a.dia===on.dia&&a.tipo==='matar'));on.acoes.push({dia:on.dia,user_id:meId(),tipo:'matar',alvo:null,resultado:null});
+    on.sel=null;sfx.down();toast('🙅 Ninguém morre por você esta noite… shh 🤫');avisaMudou();renderJogo();refresh()});
   if(b.id==='jg-pula')comBotao(b,'…',async()=>{const {error}=await api().sb.rpc('votar',{p_sala:on.id,p_alvo:null});if(error){toast(errOn(error));return}on.sel=null;sfx.down();avisaMudou();await refresh()});
 });
 let endT=0;
