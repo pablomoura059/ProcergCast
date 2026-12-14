@@ -302,6 +302,43 @@ h1 span{display:inline-block;animation:bob 2.4s ease-in-out infinite;background:
 .win b{display:block;font-size:26px;font-style:italic;font-weight:900}.win p{margin:4px 0 0;color:#d6def0}
 .hostbar{display:grid;gap:8px;margin-top:12px}
 .hostbar .ghost{margin-top:0}
+.mrow{display:flex;align-items:flex-end;gap:6px;max-width:88%;align-self:flex-start;animation:rise .25s both}
+.mrow.me{align-self:flex-end;flex-direction:row-reverse}
+.mrow .ma{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#04121f}
+.mrow.cont .ma{visibility:hidden;height:0}
+.mrow .bb{max-width:100%;align-self:auto;animation:none}
+.mrow.cont{margin-top:-3px}
+.mrow.cont .bb b{display:none}
+.mrow.cont:not(.me) .bb{border-top-left-radius:6px}.mrow.cont.me .bb{border-top-right-radius:6px}
+.bb i.hr{display:block;font-style:normal;font-size:10px;opacity:.55;text-align:right;margin-top:1px;font-weight:600}
+.mrow.emo .bb{background:none;padding:0 2px;font-size:34px;box-shadow:none}.mrow.emo .bb i.hr,.mrow.emo .bb b{display:none}
+.ev{align-self:stretch;margin:6px 2px;animation:rise .3s both}
+.ev-div{display:flex;align-items:center;gap:10px;color:var(--ec,#9aa8c0);font-weight:900;font-style:italic;font-size:15px;letter-spacing:.04em;text-transform:uppercase;margin:14px 2px 4px}
+.ev-div::before,.ev-div::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--ec,#9aa8c0))}
+.ev-div::after{background:linear-gradient(270deg,transparent,var(--ec,#9aa8c0))}
+.ev-div small{display:block;font-size:11px;font-weight:600;font-style:normal;text-transform:none;letter-spacing:0;color:var(--mut);text-align:center}
+.ev-card{display:flex;gap:10px;align-items:flex-start;border-radius:16px;padding:10px 12px;background:var(--eb,rgba(255,255,255,.06));border:1px solid var(--ebd,rgba(255,255,255,.12));font-size:14px;line-height:1.35}
+.ev-card .ei{font-size:24px;line-height:1;flex:none}
+.ev-card b{display:block;font-size:15px}
+.ev-card span{color:#d6def0}
+.ev-morte{--eb:rgba(255,77,109,.12);--ebd:rgba(255,77,109,.45)}.ev-morte b{color:#ff8fa3}
+.ev-salvo{--eb:rgba(34,201,154,.12);--ebd:rgba(34,201,154,.45)}.ev-salvo b{color:#7ee0b5}
+.ev-res{--eb:rgba(139,123,255,.14);--ebd:rgba(139,123,255,.5)}.ev-res b{color:#c3b5ff}
+.ev-placar{--eb:rgba(255,255,255,.05)}
+.pl{display:grid;gap:5px;margin-top:6px;width:100%}
+.pl div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;font-size:13px;font-weight:700}
+.pl div i{grid-column:1/-1;height:7px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;font-style:normal}
+.pl div i::before{content:"";display:block;height:100%;width:var(--w);border-radius:9px;background:var(--bc,#ff4d6d)}
+.pl div.pu{--bc:#9aa8c0;color:var(--mut)}
+.pl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev-fim{text-align:center;border-radius:18px;padding:14px 12px;background:linear-gradient(160deg,#0d4a39,#0b1f1a);border:2px solid #7ee0b5;box-shadow:0 0 24px rgba(126,224,181,.25)}
+.ev-fim.mal{background:linear-gradient(160deg,#5a1024,#24080f);border-color:#ff4d6d;box-shadow:0 0 24px rgba(255,77,109,.25)}
+.ev-fim b{display:block;font-size:20px;font-weight:900;font-style:italic}
+.ev-fim ul{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.ev-fim li{font-size:12px;font-weight:700;background:rgba(0,0,0,.25);border-radius:99px;padding:2px 9px}
+.ev-mini{align-self:center;font-size:12px;font-weight:700;color:var(--mut);background:rgba(255,255,255,.05);border-radius:99px;padding:3px 12px;margin:2px}
+.ev-ini{text-align:center;border-radius:16px;padding:10px;background:linear-gradient(120deg,#16305a,#0f1a30);border:1px solid var(--blue);font-weight:700;font-size:14px}
+.ev-ini b{display:block;font-size:18px;font-style:italic;font-weight:900;color:var(--blue)}
 .bb.sys{align-self:center;max-width:94%;background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.4);color:#ffe7a6;text-align:center;border-radius:14px;font-weight:600;font-size:14px}
 .bb.sys b{display:none}
 .pc[data-u]{cursor:pointer}.pc.poked{animation:wig .45s}
@@ -1095,21 +1132,49 @@ let msgs=[],lastMsg=0,chatVis=true,carregandoMsgs=false;
 $('ch-r').innerHTML=REACOES.map(e=>`<button type="button" data-e="${e}" aria-label="Reagir ${e}">${e}</button>`).join('');
 const meuNome=()=>(on.players.find(p=>p.user_id===meId())||{}).nome||'';
 const corDe=uid=>{const i=on.players.findIndex(p=>p.user_id===uid);return AV[(i<0?7:i)%AV.length]};
-function limpaChat(){msgs=[];lastMsg=0;$('ch-l').innerHTML='<p class="cempty">Ninguém falou nada ainda… quebra o gelo! 🧊</p>'}
+function limpaChat(){msgs=[];lastMsg=0;$('ch-l')._lu=null;$('ch-l').innerHTML='<p class="cempty">Ninguém falou nada ainda… quebra o gelo! 🧊</p>'}
 async function carregaMsgs(){
   if(!on.id||carregandoMsgs)return;carregandoMsgs=true;const id=on.id;
-  try{const {data,error}=await api().sb.from('sala_msgs').select('id,user_id,nome,texto,sistema').eq('sala',id).gt('id',lastMsg).order('id',{ascending:false}).limit(60);
+  try{const {data,error}=await api().sb.from('sala_msgs').select('id,user_id,nome,texto,sistema,criado_em').eq('sala',id).gt('id',lastMsg).order('id',{ascending:false}).limit(60);
     if(!error&&id===on.id&&data.length)addMsgs(data.reverse(),!lastMsg)}finally{carregandoMsgs=false}}
 const soEmoji=t=>/^(\p{Extended_Pictographic}|\p{Emoji_Component}|‍|️|\s){1,12}$/u.test(t)&&!/^[\d#*\s]+$/.test(t);
+const hhmm=t=>{try{const d=new Date(t);return isNaN(d)?'':d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+function evento(t){
+  const d=document.createElement('div');let m;
+  const card=(cls,ic,tit,txt)=>{d.className='ev ev-card '+cls;d.innerHTML=`<span class="ei">${ic}</span><div><b>${esc(tit)}</b>${txt?`<span>${esc(txt)}</span>`:''}</div>`};
+  if(/^🎮/.test(t)){d.className='ev ev-ini';d.innerHTML=`<b>🎮 Nova partida!</b>${esc(t.replace(/^🎮\s*Partida começou!\s*/,''))}`}
+  else if(m=t.match(/^🌙 Noite (\d+)/)){d.className='ev ev-div';d.style.setProperty('--ec','#a99cff');d.innerHTML=`<div>🌙 Noite ${m[1]}<small>a cidade dorme…</small></div>`}
+  else if(m=t.match(/^🗣️ Dia (\d+)/)){d.className='ev ev-div';d.style.setProperty('--ec','#ffd166');d.innerHTML=`<div>☀️ Dia ${m[1]}<small>conversem e achem os assassinos</small></div>`}
+  else if(/^🗳️ Hora da votação/.test(t)){d.className='ev ev-div';d.style.setProperty('--ec','#ff8fa3');d.innerHTML='<div>🗳️ Votação<small>o voto é secreto</small></div>'}
+  else if(/^☀️ Amanheceu/.test(t)){
+    if(m=t.match(/💀 (.+?) foi encontrado/))card('ev-morte','💀',`${m[1]} morreu esta noite`,'A carta só aparece no fim do jogo.');
+    else if(/salvou/.test(t))card('ev-salvo','💉','O médico salvou alguém!','Os assassinos atacaram, mas a vítima sobreviveu.');
+    else card('','😴','Ninguém morreu esta noite','Os assassinos dormiram no ponto? 🤔')}
+  else if(m=t.match(/^📊 Placar \(anônimo\): (.+)$/)){
+    const it=m[1].split(' · ').map(x=>{const k=x.match(/^(.*) (\d+)$/);return k?{n:k[1],v:+k[2]}:null}).filter(Boolean);const mx=Math.max(1,...it.map(x=>x.v));
+    d.className='ev ev-card ev-placar';d.innerHTML=`<span class="ei">📊</span><div style="flex:1;min-width:0"><b>Placar da votação</b><div class="pl">${it.map(x=>`<div class="${x.n==='Pular'?'pu':''}"><span>${x.n==='Pular'?'🤷 Pular':esc(x.n)}</span><span>${x.v}</span><i style="--w:${x.v/mx*100}%"></i></div>`).join('')}</div></div>`}
+  else if(m=t.match(/^🗳️ A cidade decidiu: (.+?) foi eliminado\(a\) com (\d+)/))card('ev-res','🗳️',`${m[1]} foi eliminado(a)`,`${m[2]} voto(s). Era assassino ou não? Só no fim… 🤫`);
+  else if(m=t.match(/^🤷 Pular voto ganhou \((\d+) contra (\d+)\)/))card('ev-res','🤷','Pular ganhou! Ninguém sai hoje',`${m[1]} pulos contra ${m[2]} voto(s).`);
+  else if(/^🤷/.test(t))card('ev-res','🤷','Ninguém recebeu voto','Ninguém sai hoje.');
+  else if(/^⚖️/.test(t))card('ev-res','⚖️','Empate na votação!','Ninguém foi eliminado.');
+  else if(/VENCE(U|RAM)/.test(t)){const mal=/ASSASSINOS VENCERAM/.test(t);const lista=(t.split('→')[1]||'').split('·').map(x=>x.trim()).filter(Boolean);
+    d.className='ev ev-fim'+(mal?' mal':'');d.innerHTML=`<b>${mal?'🔪 Os assassinos venceram!':'🏆 A cidade venceu!'}</b><span>${mal?'A cidade não teve chance 😈':'Todos os assassinos foram pegos 🎉'}</span>${lista.length?`<ul>${lista.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`}
+  else if(/^(🙋|🚪|⛔)/.test(t)){d.className='ev ev-mini';d.textContent=t}
+  else{d.className='ev ev-card';d.innerHTML=`<span class="ei">🎙️</span><div><span>${esc(t)}</span></div>`}
+  return d}
+function mkMsg(m,el){
+  if(m.sistema){el._lu=null;return evento(m.texto)}
+  const me=m.user_id===meId(),t=Date.parse(m.criado_em||'')||Date.now();
+  const cont=el._lu===m.user_id&&t-(el._lt||0)<180000;el._lu=m.user_id;el._lt=t;
+  const r=document.createElement('div');r.className='mrow'+(me?' me':'')+(cont?' cont':'')+(soEmoji(m.texto)?' emo':'');
+  r.innerHTML=`${me?'':`<span class="ma" style="background:${corDe(m.user_id)}">${esc((m.nome||'?')[0].toUpperCase())}</span>`}<div class="bb${me?' me':''}"><b style="color:${corDe(m.user_id)}">${esc(m.nome)}</b>${esc(m.texto)}<i class="hr">${hhmm(t)}</i></div>`;
+  return r}
 function addMsgs(list,inicial){
   const novos=list.filter(m=>m&&m.sala!==undefined?m.sala===on.id:true).filter(m=>!msgs.some(x=>x.id===m.id)).sort((a,b)=>a.id-b.id);
   if(!novos.length)return;const el=$('ch-l');
   const perto=el.scrollHeight-el.scrollTop-el.clientHeight<80;
   if(!msgs.length)el.innerHTML='';
-  for(const m of novos){msgs.push(m);lastMsg=Math.max(lastMsg,m.id);
-    const d=document.createElement('div');const me=m.user_id===meId();
-    d.className='bb'+(m.sistema?' sys':me?' me':'')+(!m.sistema&&soEmoji(m.texto)?' big1':'');
-    d.innerHTML=`<b style="color:${corDe(m.user_id)}">${esc(m.nome)}</b>${esc(m.texto)}`;el.appendChild(d)}
+  for(const m of novos){msgs.push(m);lastMsg=Math.max(lastMsg,m.id);el.appendChild(mkMsg(m,el))}
   if(msgs.length>150){msgs=msgs.slice(-120);while(el.children.length>120)el.firstChild.remove()}
   const ultimo=novos[novos.length-1],meu=ultimo.user_id===meId();
   if(perto||meu||inicial)el.scrollTop=el.scrollHeight;
@@ -1121,7 +1186,7 @@ let envT=0;
 $('ch-f').onsubmit=async e=>{e.preventDefault();const i=$('ch-i'),t=i.value.trim().replace(/\s+/g,' ').slice(0,200);
   if(!t||!on.id)return;if(Date.now()-envT<600){sfx.err();return}envT=Date.now();
   const nome=meuNome();if(!nome){toast('Carregando a sala…');return}
-  i.value='';const {data,error}=await api().sb.from('sala_msgs').insert({sala:on.id,nome,texto:t}).select('id,user_id,nome,texto,sistema').single();
+  i.value='';const {data,error}=await api().sb.from('sala_msgs').insert({sala:on.id,nome,texto:t}).select('id,user_id,nome,texto,sistema,criado_em').single();
   if(error){i.value=t;toast(errOn(error));return}sfx.click();addMsgs([data])};
 let reaT=0;
 $('ch-r').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b||!on.ch)return;
