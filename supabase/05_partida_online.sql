@@ -266,7 +266,7 @@ begin
   return r;
 end $$;
 
--- ação da noite: assassino → matar · médico → salvar · detetive → investigar (resposta na hora)
+-- ação da noite: assassino → matar · médico → salvar · detetive → investigar (resposta na hora: em casa = civil, na rua = tem função)
 create or replace function public.acao_noite(p_sala uuid, p_alvo uuid) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare s public.salas; f text; t text; res boolean;
@@ -284,7 +284,8 @@ begin
   if t = 'investigar' then
     if exists (select 1 from public.acoes where sala = p_sala and rodada = s.rodada and dia = s.dia and user_id = auth.uid() and tipo = 'investigar') then
       raise exception 'ja_investigou'; end if;
-    select funcao = 'assassino' into res from public.cartas where sala = p_sala and rodada = s.rodada and user_id = p_alvo;
+    -- civil fica em casa; quem tem função (médico, assassino, detetive) estava na rua
+    select funcao <> 'civil' into res from public.cartas where sala = p_sala and rodada = s.rodada and user_id = p_alvo;
   end if;
   insert into public.acoes (sala, rodada, dia, user_id, tipo, alvo, resultado) values (p_sala, s.rodada, s.dia, auth.uid(), t, p_alvo, res)
     on conflict (sala, rodada, dia, user_id, tipo) do update set alvo = excluded.alvo, criado_em = now();

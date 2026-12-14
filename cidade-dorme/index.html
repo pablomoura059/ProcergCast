@@ -489,7 +489,7 @@ const CARTAS={
 const ROLES={
   assassino:{n:'Assassino',pl:'Assassinos',c:'#ff4d6d',c2:'#8f1530',d:'À noite, escolhe uma vítima. Não se entregue!',s:'Ataca à noite'},
   medico:{n:'Médico',pl:'Médicos',c:'#22c99a',c2:'#0b6b55',d:'À noite, escolhe alguém para salvar. Pode ser você!',s:'Salva alguém'},
-  detetive:{n:'Detetive',pl:'Detetives',c:'#4cc3ff',c2:'#14559b',d:'À noite, aponta um suspeito e descobre se é o assassino.',s:'Investiga'},
+  detetive:{n:'Detetive',pl:'Detetives',c:'#4cc3ff',c2:'#14559b',d:'À noite, investiga alguém: descobre se estava em casa (civil) ou na rua (tem função).',s:'Investiga'},
   narrador:{n:'Narrador',pl:'Narrador',c:'#f5b83d',c2:'#8a5a06',d:'Você não joga: conduz as noites e conta o que aconteceu.',s:'Opcional, máx. 1',max:1},
   civil:{n:'Civil',pl:'Civis',c:'#7b8fb8',c2:'#2b3a5e',d:'Durma à noite. De dia, descubra e vote no assassino!',s:'Completa o resto'}
 };
@@ -987,7 +987,7 @@ function renderJogo(){
   // instrução
   let ins='',det='';
   const invs=on.acoes.filter(a=>a.user_id===meId()&&a.tipo==='investigar');
-  if(invs.length)det=`<div class="det">${invs.map(a=>`<span>🔎 ${esc(nomeDe(a.alvo))}: ${a.resultado?'<b style="color:#ff8fa3">ASSASSINO 🔪</b>':'inocente ✅'}</span>`).join('')}</div>`;
+  if(invs.length)det=`<div class="det">${invs.map(a=>`<span>🔎 ${esc(nomeDe(a.alvo))}: ${a.resultado?'<b style="color:#ffd166">na rua 🚶</b>':'em casa 🏠'}</span>`).join('')}</div>`;
   if(on.fase==='fim')ins='Todas as cartas foram reveladas 👇';
   else if(!e)ins='👀 Você está assistindo. Entra na próxima partida!';
   else if(!e.vivo)ins='💀 Você está fora. Assista e reaja… mas sem entregar nada! 🤐';
@@ -998,7 +998,7 @@ function renderJogo(){
         const pa=on.acoes.filter(x=>x.tipo==='matar'&&x.dia===on.dia&&x.user_id!==meId());
         if(pa.length)ins+=`<div class="det">${pa.map(x=>`<span>🤝 ${esc(nomeDe(x.user_id))} → ${esc(nomeDe(x.alvo))}</span>`).join('')}</div>`}
       if(f==='medico')ins=a?`💉 Você vai proteger <b>${esc(nomeDe(a.alvo))}</b>. Pode trocar até o tempo acabar.`:'💉 Escolha quem salvar esta noite (pode ser você).';
-      if(f==='detetive')ins=a?`🔎 <b>${esc(nomeDe(a.alvo))}</b> ${a.resultado?'<b style="color:#ff8fa3">É ASSASSINO! 🔪</b>':'é inocente ✅'}`:'🔎 Escolha alguém pra investigar. A resposta vem na hora!'}}
+      if(f==='detetive')ins=a?`🔎 <b>${esc(nomeDe(a.alvo))}</b> ${a.resultado?'<b style="color:#ffd166">estava na rua 🚶👀</b>':'estava em casa 🏠'}`:'🔎 Escolha alguém pra investigar: você vai saber se a pessoa estava em casa 🏠 ou na rua 🚶 esta noite.'}}
   else if(on.fase==='dia')ins='🗣️ Hora de conversar no chat! Quem tá suspeito? 🤨';
   else if(on.fase==='votacao'){const a=minhaAcao('votar');ins=a?(a.alvo?`🗳️ Seu voto: <b>${esc(nomeDe(a.alvo))}</b>. Dá pra mudar até acabar o tempo.`:'🗳️ Você pulou o voto.'):'🗳️ Toque em quem você quer eliminar e confirme.'}
   $('jg-ins').innerHTML=ins+(f==='detetive'&&invs.length&&!(on.fase==='noite'&&minhaAcao('investigar')&&invs.length===1)?det:'');
@@ -1037,7 +1037,7 @@ $('jg-acts').addEventListener('click',e=>{
   if(b.id==='jg-ok')comBotao(b,'…',async()=>{const alvo=on.sel;
     if(on.fase==='votacao'){const {error}=await api().sb.rpc('votar',{p_sala:on.id,p_alvo:alvo});if(error){toast(errOn(error));sfx.err();return}sfx.up();toast('Voto registrado 🗳️')}
     else{const {data,error}=await api().sb.rpc('acao_noite',{p_sala:on.id,p_alvo:alvo});if(error){toast(errOn(error));sfx.err();return}
-      if(data&&data.tipo==='investigar'){const n=nomeDe(alvo);on.acoes.push({dia:on.dia,user_id:meId(),tipo:'investigar',alvo,resultado:!!data.resultado});if(data.resultado){sfx.flip('assassino');buzz([100,50,100]);toast(`🔎 ${n} É ASSASSINO! 🔪`)}else{sfx.up();toast(`🔎 ${n} é inocente ✅`)}}
+      if(data&&data.tipo==='investigar'){const n=nomeDe(alvo);on.acoes.push({dia:on.dia,user_id:meId(),tipo:'investigar',alvo,resultado:!!data.resultado});if(data.resultado){sfx.flip('assassino');buzz([100,50,100]);toast(`🔎 ${n} estava na rua 🚶👀`)}else{sfx.up();toast(`🔎 ${n} estava em casa 🏠`)}}
       else{sfx.up();toast(data&&data.tipo==='matar'?'🔪 Escolha feita… shh 🤫':'💉 Proteção marcada!')}}
     if(on.minha.funcao!=='detetive'||on.fase==='votacao'){const t=on.fase==='votacao'?'votar':ACAO[on.minha.funcao].t;on.acoes=on.acoes.filter(a=>!(a.user_id===meId()&&a.dia===on.dia&&a.tipo===t));
      on.acoes.push({dia:on.dia,user_id:meId(),tipo:t,alvo,resultado:null})}
