@@ -42,6 +42,7 @@ Rode os arquivos da pasta `supabase/` em ordem no **SQL Editor** do Supabase (Ne
 - `01_grupos.sql` → grupos de jogadores salvos (usados em todos os jogos).
 - `02_categorias.sql` → categorias de palavras da galera (Impostor e Palavra Proibida).
 - `03_salas_online.sql` → salas online do Cidade Dorme. O sorteio roda no servidor (função `sortear`): cada jogador só consegue ler a própria carta, e só o narrador da rodada lê todas. Salas paradas há 2 dias são apagadas sozinhas.
+- `04_chat_sala.sql` → chat da sala online (só quem está na sala lê e escreve, com o próprio nome). Reações e cutucadas vão direto pelo tempo real, sem salvar.
 
 Cada usuário só vê e altera os próprios dados.
 
