@@ -53,7 +53,7 @@ drop policy if exists "acoes: minhas, votos e parceiros" on public.acoes;
 create policy "partida: membros veem" on public.partida for select to authenticated using (public.sou_membro(sala));
 -- votos são abertos; as ações da noite só quem fez vê (e os assassinos veem as escolhas uns dos outros)
 create policy "acoes: minhas, votos e parceiros" on public.acoes for select to authenticated using (
-  user_id = (select auth.uid()) or (tipo = 'votar' and public.sou_membro(sala)) or (tipo = 'matar' and public.sou_assassino(sala, rodada)));
+  user_id = (select auth.uid()) or (tipo = 'matar' and public.sou_assassino(sala, rodada)));  -- (06 troca por voto anônimo)
 -- assassinos se conhecem
 drop policy if exists "cartas: a minha ou narrador" on public.cartas;
 create policy "cartas: a minha ou narrador" on public.cartas for select to authenticated using (
@@ -178,7 +178,7 @@ end $$;
 create or replace function public._tenta_avancar(p_sala uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 declare s public.salas; r int; d int; completo boolean; vit uuid; vnome text; vfunc text; salvo boolean;
-        t1 uuid; n1 int; n2 int;
+        t1 uuid; n1 int; n2 int; placar text;
 begin
   select * into s from public.salas where id = p_sala for update;
   if not found or s.modo <> 'online' or s.fase not in ('noite','dia','votacao') then return; end if;
@@ -215,7 +215,11 @@ begin
     perform public._msg(p_sala, format('🗣️ Dia %s: conversem e descubram os assassinos! A votação começa quando o tempo acabar.', d));
 
   elsif s.fase = 'dia' then
-    if now() < s.fase_ate then return; end if;
+    select not exists (select 1 from public.partida p where p.sala = p_sala and p.rodada = r and p.vivo
+      and not exists (select 1 from public.acoes a where a.sala = p_sala and a.rodada = r and a.dia = d and a.tipo = 'pronto' and a.user_id = p.user_id))
+    into completo;
+    if not completo and now() < s.fase_ate then return; end if;
+    if completo and now() < s.fase_ate then perform public._msg(p_sala, '🙋 Todo mundo pronto!'); end if;
     update public.salas set fase = 'votacao', fase_ate = now() + make_interval(secs => coalesce((s.tempos->>'voto')::int, 45)), atualizada_em = now() where id = p_sala;
     perform public._msg(p_sala, '🗳️ Hora da votação! Toque em quem você acha que é assassino. Dá pra mudar o voto até o tempo acabar.');
 
@@ -231,6 +235,13 @@ begin
         where a.sala = p_sala and a.rodada = r and a.dia = d and a.tipo = 'votar' and a.alvo is not null
         group by a.alvo) x
       order by x.n desc limit 1;
+    select string_agg(x.nome || ' ' || x.n, ' · ' order by x.n desc, x.nome) into placar from (
+      select pa.nome, count(*) n from public.acoes a
+        join public.partida pv on pv.sala = a.sala and pv.rodada = a.rodada and pv.user_id = a.user_id and pv.vivo
+        join public.partida pa on pa.sala = a.sala and pa.rodada = a.rodada and pa.user_id = a.alvo and pa.vivo
+        where a.sala = p_sala and a.rodada = r and a.dia = d and a.tipo = 'votar' and a.alvo is not null
+        group by pa.nome) x;
+    if placar is not null then perform public._msg(p_sala, '📊 Placar (anônimo): ' || placar); end if;
     if t1 is null then
       perform public._msg(p_sala, '🤷 Ninguém recebeu voto. Ninguém sai hoje.');
     elsif n1 = coalesce(n2, 0) then

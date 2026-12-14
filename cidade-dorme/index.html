@@ -756,7 +756,7 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sfx.down();if(b
    só o narrador da rodada consegue ler a lista de todos. */
 let onMode=false;
 function setOnMode(v){onMode=v;document.body.classList.toggle('on-mode',v)}
-const on={fase:'lobby',fase_ate:null,dia:0,modo:'online',tempos:{noite:45,dia:120,voto:45},vencedor:null,partida:[],acoes:[],parceiros:[],sel:null,skew:0,id:null,cod:'',host:null,rodada:0,cnt:{assassino:1,medico:1,detetive:1,narrador:0},narra:false,players:[],minha:null,ch:null,poll:0,editAt:0,live:false,busy:false};
+const on={fase:'lobby',fase_ate:null,dia:0,modo:'online',tempos:{noite:45,dia:120,voto:45},vencedor:null,partida:[],acoes:[],parceiros:[],prog:null,sel:null,skew:0,id:null,cod:'',host:null,rodada:0,cnt:{assassino:1,medico:1,detetive:1,narrador:0},narra:false,players:[],minha:null,ch:null,poll:0,editAt:0,live:false,busy:false};
 const api=()=>window.cdOn;
 const meId=()=>api()&&api().user.id;
 const ERR_ON={sala_nao_existe:'Sala não encontrada. Confere o código 🤔',nome_repetido:'Já tem alguém com esse nome na sala. Muda um pouquinho!',
@@ -809,6 +809,7 @@ function conectar(){
   on.ch=sb.channel('sala-'+on.id,{config:{broadcast:{self:false}}})
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'sala_msgs',filter:'sala=eq.'+on.id},p=>addMsgs([p.new]))
     .on('broadcast',{event:'reacao'},({payload:p})=>{if(p&&REACOES.includes(p.e))flutua(p.e,String(p.n||'').slice(0,16))})
+    .on('broadcast',{event:'mudou'},agenda)
     .on('broadcast',{event:'cutuca'},({payload:p})=>{if(p&&p.to===meId())cutucado(String(p.n||'').slice(0,16))})
     .on('postgres_changes',{event:'*',schema:'public',table:'sala_jogadores',filter:'sala=eq.'+on.id},agenda)
     .on('postgres_changes',{event:'*',schema:'public',table:'partida',filter:'sala=eq.'+on.id},agenda)
@@ -850,6 +851,7 @@ async function refresh(){
         sb.from('acoes').select('dia,user_id,tipo,alvo,resultado').eq('sala',id).eq('rodada',s.rodada)]);
       if(id!==on.id)return;
       on.partida=pa.data||[];on.acoes=ac.data||[];
+      if(ativo()){const {data:pg}=await sb.rpc('progresso',{p_sala:id});on.prog=pg||null}else on.prog=null;
       if(on.minha&&on.minha.funcao==='assassino'&&!on.parceiros.length){
         const {data}=await sb.from('cartas').select('user_id,nome').eq('sala',id).eq('rodada',s.rodada).eq('funcao','assassino');
         on.parceiros=(data||[]).filter(x=>x.user_id!==meId());if(!on.parceiros.length)on.parceiros=[{}]}
@@ -968,6 +970,7 @@ function podeAlvo(p){
     if(f==='detetive')return p.user_id!==meId()&&!minhaAcao('investigar');
     if(f==='assassino')return p.user_id!==meId()&&!on.parceiros.some(x=>x.user_id===p.user_id)}
   return false}
+function setH(id,h){const el=$(id);if(el._h!==h){el._h=h;el.innerHTML=h}}
 function renderJogo(){
   if(!emJogo())return;
   const F={noite:['🌙',`Noite ${on.dia}`,'A cidade dorme…'],dia:['☀️',`Dia ${on.dia}`,'Conversem e achem os assassinos'],votacao:['🗳️','Votação',`Dia ${on.dia} · quem sai?`],
@@ -999,26 +1002,27 @@ function renderJogo(){
         if(pa.length)ins+=`<div class="det">${pa.map(x=>`<span>🤝 ${esc(nomeDe(x.user_id))} → ${esc(nomeDe(x.alvo))}</span>`).join('')}</div>`}
       if(f==='medico')ins=a?`💉 Você vai proteger <b>${esc(nomeDe(a.alvo))}</b>. Pode trocar até o tempo acabar.`:'💉 Escolha quem salvar esta noite (pode ser você).';
       if(f==='detetive')ins=a?`🔎 <b>${esc(nomeDe(a.alvo))}</b> ${a.resultado?'<b style="color:#ffd166">estava na rua 🚶👀</b>':'estava em casa 🏠'}`:'🔎 Escolha alguém pra investigar: você vai saber se a pessoa estava em casa 🏠 ou na rua 🚶 esta noite.'}}
-  else if(on.fase==='dia')ins='🗣️ Hora de conversar no chat! Quem tá suspeito? 🤨';
-  else if(on.fase==='votacao'){const a=minhaAcao('votar');ins=a?(a.alvo?`🗳️ Seu voto: <b>${esc(nomeDe(a.alvo))}</b>. Dá pra mudar até acabar o tempo.`:'🗳️ Você pulou o voto.'):'🗳️ Toque em quem você quer eliminar e confirme.'}
-  $('jg-ins').innerHTML=ins+(f==='detetive'&&invs.length&&!(on.fase==='noite'&&minhaAcao('investigar')&&invs.length===1)?det:'');
+  else if(on.fase==='dia'){ins='🗣️ Hora de conversar no chat! Quem tá suspeito? 🤨';if(on.prog)ins+=`<div class="det"><span>🙋 ${on.prog.prontos} de ${on.prog.vivos} prontos pra votar</span></div>`}
+  else if(on.fase==='votacao'){const a=minhaAcao('votar');ins=(a?(a.alvo?`🗳️ Seu voto: <b>${esc(nomeDe(a.alvo))}</b>. Dá pra mudar até acabar o tempo.`:'🗳️ Você pulou o voto.'):'🗳️ Toque em quem você quer eliminar e confirme.')+' 🤫 O voto é secreto.';
+    if(on.prog)ins+=`<div class="det"><span>🗳️ ${on.prog.votaram} de ${on.prog.vivos} já votaram</span></div>`}
+  setH('jg-ins',ins+(f==='detetive'&&invs.length&&!(on.fase==='noite'&&minhaAcao('investigar')&&invs.length===1)?det:''));
   // votos
   const votos={},quem={};
-  if(on.fase==='votacao')on.acoes.filter(a=>a.tipo==='votar'&&a.dia===on.dia&&a.alvo).forEach(a=>{votos[a.alvo]=(votos[a.alvo]||0)+1;(quem[a.alvo]=quem[a.alvo]||[]).push(nomeDe(a.user_id))});
   const meuAlvo=on.fase==='noite'&&f&&ACAO[f]?(minhaAcao(ACAO[f].t)||{}).alvo:on.fase==='votacao'?(minhaAcao('votar')||{}).alvo:null;
   if(on.sel&&!on.partida.some(p=>p.user_id===on.sel&&podeAlvo(p)))on.sel=null;
   const ordem=[...on.partida].sort((a,b)=>(b.vivo-a.vivo)||a.nome.localeCompare(b.nome));
-  $('jg-pl').innerHTML=ordem.map(p=>{const i=on.players.findIndex(x=>x.user_id===p.user_id);const alvo=podeAlvo(p);
+  setH('jg-pl',ordem.map(p=>{const i=on.players.findIndex(x=>x.user_id===p.user_id);const alvo=podeAlvo(p);
     const parc=on.parceiros.some(x=>x.user_id===p.user_id);
     const sub=!p.vivo?`💀 ${p.revelada?ROLES[p.revelada].n:''}`:on.fase==='fim'&&p.revelada?ROLES[p.revelada].n:quem[p.user_id]?esc(quem[p.user_id].join(', ')):p.user_id===meId()?'você':'';
-    return `<div class="pj${alvo?' alvo':''}${on.sel===p.user_id?' sel':''}${meuAlvo===p.user_id?' meu':''}${p.vivo?'':' morto'}" data-p="${esc(p.user_id)}"${alvo?' role="button" tabindex="0"':''}>${votos[p.user_id]?`<span class="vt">${votos[p.user_id]}</span>`:''}${parc?'<span class="tag">🔪</span>':''}<span class="av" style="background:${AV[(i<0?7:i)%AV.length]}">${p.vivo?esc(p.nome[0].toUpperCase()):'💀'}</span><span class="nm">${esc(p.nome)}</span><small>${sub}</small></div>`}).join('');
+    return `<div class="pj${alvo?' alvo':''}${on.sel===p.user_id?' sel':''}${meuAlvo===p.user_id?' meu':''}${p.vivo?'':' morto'}" data-p="${esc(p.user_id)}"${alvo?' role="button" tabindex="0"':''}>${votos[p.user_id]?`<span class="vt">${votos[p.user_id]}</span>`:''}${parc?'<span class="tag">🔪</span>':''}<span class="av" style="background:${AV[(i<0?7:i)%AV.length]}">${p.vivo?esc(p.nome[0].toUpperCase()):'💀'}</span><span class="nm">${esc(p.nome)}</span><small>${sub}</small></div>`}).join(''));
   // botões de ação
   let acts='';
   if(e&&e.vivo&&on.sel){const n=esc(nomeDe(on.sel));
     if(on.fase==='votacao')acts=`<button class="big" id="jg-ok">🗳️ Votar em ${n}</button>`;
     else if(on.fase==='noite'&&ACAO[f])acts=`<button class="big" id="jg-ok">${ACAO[f].v} ${n}</button>`}
   if(e&&e.vivo&&on.fase==='votacao'&&!(minhaAcao('votar')&&!minhaAcao('votar').alvo))acts+='<button class="ghost" id="jg-pula">🤷 Pular voto</button>';
-  $('jg-acts').innerHTML=acts;
+  if(e&&e.vivo&&on.fase==='dia')acts+=minhaAcao('pronto')?'<button class="ghost" id="jg-pr0">✋ Ainda não tô pronto</button>':'<button class="big" id="jg-pr1">🙋 Pronto pra votar</button>';
+  setH('jg-acts',acts);
   // anfitrião
   let hb='';
   if(souHost()){
@@ -1026,7 +1030,7 @@ function renderJogo(){
     if(on.fase==='fim')hb+='<button class="big" id="jg-novo">🔁 Jogar de novo</button><button class="ghost" id="jg-lob">🏠 Voltar pra sala</button>';
     else hb+='<button class="ghost" id="jg-end">⛔ Encerrar partida</button>';
   }else if(on.fase==='fim')hb='<p class="wait">Esperando o anfitrião<span class="dots"></span></p>';
-  $('jg-host').innerHTML=hb;
+  setH('jg-host',hb);
 }
 $('jg-role').onclick=()=>{sfx.click();verCarta(false)};
 $('jg-pl').addEventListener('click',e=>{const c=e.target.closest('.pj.alvo');if(!c)return;const p=on.partida.find(x=>x.user_id===c.dataset.p);if(!p||!podeAlvo(p))return;
@@ -1041,8 +1045,12 @@ $('jg-acts').addEventListener('click',e=>{
       else{sfx.up();toast(data&&data.tipo==='matar'?'🔪 Escolha feita… shh 🤫':'💉 Proteção marcada!')}}
     if(on.minha.funcao!=='detetive'||on.fase==='votacao'){const t=on.fase==='votacao'?'votar':ACAO[on.minha.funcao].t;on.acoes=on.acoes.filter(a=>!(a.user_id===meId()&&a.dia===on.dia&&a.tipo===t));
      on.acoes.push({dia:on.dia,user_id:meId(),tipo:t,alvo,resultado:null})}
-    on.sel=null;renderJogo();refresh()});
-  if(b.id==='jg-pula')comBotao(b,'…',async()=>{const {error}=await api().sb.rpc('votar',{p_sala:on.id,p_alvo:null});if(error){toast(errOn(error));return}on.sel=null;sfx.down();await refresh()});
+    on.sel=null;avisaMudou();renderJogo();refresh()});
+  if(b.id==='jg-pr1'||b.id==='jg-pr0')comBotao(b,'…',async()=>{const on1=b.id==='jg-pr1';const {error}=await api().sb.rpc('pronto',{p_sala:on.id,p_on:on1});
+    if(error){toast(errOn(error));sfx.err();return}
+    on.acoes=on.acoes.filter(a=>!(a.user_id===meId()&&a.dia===on.dia&&a.tipo==='pronto'));if(on1)on.acoes.push({dia:on.dia,user_id:meId(),tipo:'pronto',alvo:null});
+    if(on.prog)on.prog.prontos+=on1?1:-1;on1?sfx.up():sfx.down();avisaMudou();renderJogo();refresh()});
+  if(b.id==='jg-pula')comBotao(b,'…',async()=>{const {error}=await api().sb.rpc('votar',{p_sala:on.id,p_alvo:null});if(error){toast(errOn(error));return}on.sel=null;sfx.down();avisaMudou();await refresh()});
 });
 let endT=0;
 $('jg-host').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -1052,6 +1060,7 @@ $('jg-host').addEventListener('click',e=>{const b=e.target.closest('button');if(
   if(b.id==='jg-lob')comBotao(b,'…',async()=>{const {error}=await api().sb.rpc('encerrar_partida',{p_sala:on.id});if(error)toast(errOn(error));await refresh()});
   if(b.id==='jg-novo')comBotao(b,'Embaralhando…',async()=>{const {error}=await api().sb.rpc('iniciar_partida',{p_sala:on.id});if(error){toast(errOn(error));sfx.err()}await refresh()});
 });
+function avisaMudou(){try{on.ch&&on.ch.send({type:'broadcast',event:'mudou',payload:{}})}catch(e){}}
 $('jg-sair').onclick=()=>$('lb-sair').click();
 function chatInput(){
   let pode=true,ph='Manda a resenha…';

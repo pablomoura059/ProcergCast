@@ -44,6 +44,7 @@ Rode os arquivos da pasta `supabase/` em ordem no **SQL Editor** do Supabase (Ne
 - `03_salas_online.sql` → salas online do Cidade Dorme. O sorteio roda no servidor (função `sortear`): cada jogador só consegue ler a própria carta, e só o narrador da rodada lê todas. Salas paradas há 2 dias são apagadas sozinhas.
 - `04_chat_sala.sql` → chat da sala online (só quem está na sala lê e escreve, com o próprio nome). Reações e cutucadas vão direto pelo tempo real, sem salvar.
 - `05_partida_online.sql` → partida online completa do Cidade Dorme: o app é o narrador (noite → dia → votação, com tempo), tudo decidido no servidor. Funções principais: `iniciar_partida`, `acao_noite`, `votar`, `avancar`.
+- `06_pronto_voto_anonimo.sql` → botão "pronto pra votar" para todos (quando todo mundo marca, começa a votação) e voto anônimo (só aparece quantos votaram e o placar sem nomes).
 
 Cada usuário só vê e altera os próprios dados.
 
