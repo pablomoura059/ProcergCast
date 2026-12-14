@@ -256,6 +256,54 @@ h1 span{display:inline-block;animation:bob 2.4s ease-in-out infinite;background:
 @keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
 .narr{margin-top:10px}.narr[hidden]{display:none}
 .on-mode #cnt{visibility:hidden}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:4px;margin-bottom:6px}
+.seg2 button{min-height:44px;border-radius:12px;background:transparent;font-weight:800;font-size:15px;color:var(--mut)}
+.seg2 button.on{background:var(--blue);color:#04121f}
+.mdesc{color:var(--mut);font-size:13px;margin:0 2px 8px}
+.tempos{display:grid;gap:6px;margin-bottom:8px}
+.trow{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 8px}
+.trow b{flex:1;font-size:15px}
+.trow b{white-space:nowrap}.trow button{min-width:0;flex:none;padding:0 7px;min-height:36px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-weight:700;font-size:14px}
+.trow button.on{background:var(--blue);color:#04121f;border-color:var(--blue)}
+/* partida */
+#v-jogo [hidden]{display:none!important}
+.fase{position:relative;display:flex;align-items:center;gap:12px;border-radius:22px;padding:12px 14px 16px;overflow:hidden;border:2px solid var(--fc,#4cc3ff);background:linear-gradient(120deg,var(--f1,#16305a),var(--f2,#0f1a30));box-shadow:0 0 30px color-mix(in srgb,var(--fc,#4cc3ff) 35%,transparent)}
+.fase[data-f=noite]{--fc:#8b7bff;--f1:#1d1748;--f2:#0b1024}
+.fase[data-f=dia]{--fc:#ffd166;--f1:#5a3d0b;--f2:#2a1f0b}
+.fase[data-f=votacao]{--fc:#ff4d6d;--f1:#5a1024;--f2:#24080f}
+.fase[data-f=fim]{--fc:#7ee0b5;--f1:#0d4a39;--f2:#0b1f1a}
+.fase .fe{font-size:40px;line-height:1;animation:float 3s ease-in-out infinite}
+.fase .ftx{flex:1;line-height:1.1}.fase .ftx b{display:block;font-size:24px;font-weight:900;font-style:italic}.fase .ftx small{color:#d6def0;font-size:14px}
+.fase .tm{font-size:30px;font-weight:900;font-style:italic;font-variant-numeric:tabular-nums}
+.fase .tm.urg{color:#ff4d6d;animation:pop .5s infinite}
+.fase .bar{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.12)}
+.fase .bar i{display:block;height:100%;width:100%;background:var(--fc);transition:width .25s linear}
+.myrole{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;border-radius:16px;padding:6px 12px 6px 6px;background:linear-gradient(100deg,var(--c),var(--c2));text-align:left;font-weight:700}
+.myrole .pic{width:40px;height:40px;border-radius:12px;overflow:hidden;flex:none;background:rgba(0,0,0,.2);display:grid;place-items:center}
+.myrole .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}.myrole .pic svg{width:44px;height:44px}
+.myrole span{flex:1;line-height:1.15}.myrole small{display:block;font-weight:500;font-size:12px;opacity:.9}
+.ins{margin:10px 2px 8px;font-weight:600;font-size:16px;line-height:1.35}
+.ins .det{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ins .det span{font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pj{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 8px;border-radius:16px;background:var(--panel);border:2px solid var(--line);text-align:center;font-weight:700;font-size:14px;transition:transform .12s}
+.pj .av{width:40px;height:40px;font-size:18px}
+.pj .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+.pj small{font-size:11px;font-weight:600;color:var(--mut);line-height:1.15;min-height:13px}
+.pj.alvo{cursor:pointer}.pj.alvo:active{transform:scale(.95)}
+.pj.sel{border-color:var(--blue);box-shadow:0 0 0 3px rgba(76,195,255,.35),0 0 20px rgba(76,195,255,.3);transform:scale(1.03)}
+.pj.meu{border-style:dashed}
+.pj.morto{opacity:.55;filter:grayscale(.8)}.pj.morto .av{background:#3a4660!important}
+.pj .vt{position:absolute;top:-6px;right:-4px;min-width:26px;height:26px;border-radius:99px;background:#ff4d6d;color:#fff;font-size:14px;font-weight:900;display:grid;place-items:center;padding:0 6px;box-shadow:0 3px 8px rgba(0,0,0,.4);animation:pop .3s}
+.pj .tag{position:absolute;top:-6px;left:-4px;font-size:16px}
+.acts{display:grid;gap:8px;margin-top:10px}
+.acts .ghost{margin-top:0}
+.win{border-radius:22px;padding:16px;text-align:center;margin-top:10px;background:linear-gradient(160deg,#0d4a39,#0b1f1a);border:2px solid #7ee0b5}
+.win.mal{background:linear-gradient(160deg,#5a1024,#24080f);border-color:#ff4d6d}
+.win b{display:block;font-size:26px;font-style:italic;font-weight:900}.win p{margin:4px 0 0;color:#d6def0}
+.hostbar{display:grid;gap:8px;margin-top:12px}
+.hostbar .ghost{margin-top:0}
+.bb.sys{align-self:center;max-width:94%;background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.4);color:#ffe7a6;text-align:center;border-radius:14px;font-weight:600;font-size:14px}
+.bb.sys b{display:none}
 .pc[data-u]{cursor:pointer}.pc.poked{animation:wig .45s}
 .chat{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:4px 10px 10px}
 .chat .gh small{color:var(--mut);font-size:12px}
@@ -383,8 +431,12 @@ h1 span{display:inline-block;animation:bob 2.4s ease-in-out infinite;background:
   <div class="gh"><b id="lb-n">Jogadores</b><span class="live off" id="lb-live">conectando…</span></div>
   <div class="plist" id="lb-pl"></div>
   <div id="lb-host" hidden>
+    <div class="gh"><b>Como vão jogar?</b></div>
+    <div class="seg2" id="lb-modo"><button type="button" data-m="online">🎮 Partida online</button><button type="button" data-m="cartas">🃏 Só as cartas</button></div>
+    <p class="mdesc" id="lb-mdesc"></p>
+    <div class="tempos" id="lb-tempos"></div>
     <div class="gh"><b>Cartas da rodada</b></div>
-    <label class="tg"><input type="checkbox" id="lb-narra"><span>Eu sou o narrador (não recebo carta de jogo)</span></label>
+    <label class="tg" id="lb-narra-l"><input type="checkbox" id="lb-narra"><span>Eu sou o narrador (não recebo carta de jogo)</span></label>
     <div class="roles" id="lb-roles"></div>
   </div>
   <div class="sum" id="lb-sum"></div>
@@ -396,6 +448,18 @@ h1 span{display:inline-block;animation:bob 2.4s ease-in-out infinite;background:
   </div>
   <div class="narr" id="lb-narr" hidden><button class="ghost" id="lb-reveal">🔒 Narrador: ver quem é quem</button><div class="list" id="lb-list" hidden></div></div>
   <div class="foot"><div class="msg" id="lb-msg"></div><p class="wait" id="lb-wait" hidden></p><button class="big" id="lb-main">Sortear cartas ✨</button><button class="ghost" id="lb-card" hidden>🃏 Ver minha carta de novo</button></div>
+</section>
+<section class="view" id="v-jogo">
+  <div class="top"><button class="ib" id="jg-sair" aria-label="Sair da sala">←</button><span class="t" id="jg-t">Partida</span><button class="ib snd" aria-label="Som">🔊</button></div>
+  <div class="fase" id="jg-fase"><span class="fe" id="jg-fe">🌙</span><div class="ftx"><b id="jg-ft">Noite 1</b><small id="jg-fs"></small></div><span class="tm" id="jg-tm"></span><div class="bar"><i id="jg-bar"></i></div></div>
+  <button class="myrole" id="jg-role" type="button"></button>
+  <div class="win" id="jg-win" hidden></div>
+  <div class="ins" id="jg-ins"></div>
+  <div class="pgrid" id="jg-pl"></div>
+  <div class="acts" id="jg-acts"></div>
+  <div id="jg-chat"></div>
+  <div class="hostbar" id="jg-host"></div>
+  <div style="height:max(20px,env(safe-area-inset-bottom))"></div>
 </section>
 <div class="toast" id="toast" role="status"></div>
 </main>
@@ -683,12 +747,12 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sfx.down();if(b
    só o narrador da rodada consegue ler a lista de todos. */
 let onMode=false;
 function setOnMode(v){onMode=v;document.body.classList.toggle('on-mode',v)}
-const on={id:null,cod:'',host:null,rodada:0,cnt:{assassino:1,medico:1,detetive:1,narrador:0},narra:false,players:[],minha:null,ch:null,poll:0,editAt:0,live:false,busy:false};
+const on={fase:'lobby',fase_ate:null,dia:0,modo:'online',tempos:{noite:45,dia:120,voto:45},vencedor:null,partida:[],acoes:[],parceiros:[],sel:null,skew:0,id:null,cod:'',host:null,rodada:0,cnt:{assassino:1,medico:1,detetive:1,narrador:0},narra:false,players:[],minha:null,ch:null,poll:0,editAt:0,live:false,busy:false};
 const api=()=>window.cdOn;
 const meId=()=>api()&&api().user.id;
 const ERR_ON={sala_nao_existe:'Sala não encontrada. Confere o código 🤔',nome_repetido:'Já tem alguém com esse nome na sala. Muda um pouquinho!',
   sala_cheia:'A sala já está cheia (20 jogadores).',nome_invalido:'Escreva seu nome (até 16 letras).',so_anfitriao:'Só quem criou a sala pode fazer isso.',
-  poucos_jogadores:'Precisa de pelo menos 3 pessoas recebendo carta.',sem_assassino:'Precisa de pelo menos 1 assassino! 🔪',
+  poucos_jogadores:'Gente de menos! Partida online precisa de pelo menos 4 (só cartas: 3).',partida_em_andamento:'Tem uma partida rolando. Encerre antes.',fora_da_hora:'Agora não é hora disso.',tempo_acabou:'O tempo acabou! ⏰',voce_morreu:'Você está fora da partida 💀',alvo_invalido:'Não dá pra escolher essa pessoa.',sem_acao:'Sua carta não tem ação à noite.',ja_investigou:'Você já investigou alguém esta noite.',sem_assassino:'Precisa de pelo menos 1 assassino! 🔪',
   cartas_demais:'Tem mais cartas do que jogadores!',assassinos_demais:'Assassinos demais! Eles precisam ser minoria.',sem_login:'Entre na sua conta de novo.'};
 function errOn(e){const m=(e&&(e.message||e.code))||'';for(const k in ERR_ON)if(m.includes(k))return ERR_ON[k];
   if(/fetch|network|Failed/i.test(m))return 'Sem conexão. Tente de novo.';
@@ -730,7 +794,7 @@ async function entrarSala(cod,nome,criou){
   sfx.win();if(criou)confetti();toast(criou?`Sala ${on.cod} criada!`:`Você entrou na sala ${on.cod}`);
   conectar();abrirLobby();await refresh();return true;
 }
-function abrirLobby(){setOnMode(false);$('lb-cod').textContent=on.cod;$('lb-t').textContent='Sala '+on.cod;renderLobby();show('v-lobby')}
+function abrirLobby(){setOnMode(false);$('v-lobby').insertBefore($('lb-chat'),$('lb-narr'));$('lb-cod').textContent=on.cod;$('lb-t').textContent='Sala '+on.cod;renderLobby();show('v-lobby')}
 function conectar(){
   desconectar();const sb=api().sb;
   on.ch=sb.channel('sala-'+on.id,{config:{broadcast:{self:false}}})
@@ -738,9 +802,12 @@ function conectar(){
     .on('broadcast',{event:'reacao'},({payload:p})=>{if(p&&REACOES.includes(p.e))flutua(p.e,String(p.n||'').slice(0,16))})
     .on('broadcast',{event:'cutuca'},({payload:p})=>{if(p&&p.to===meId())cutucado(String(p.n||'').slice(0,16))})
     .on('postgres_changes',{event:'*',schema:'public',table:'sala_jogadores',filter:'sala=eq.'+on.id},agenda)
+    .on('postgres_changes',{event:'*',schema:'public',table:'partida',filter:'sala=eq.'+on.id},agenda)
+    .on('postgres_changes',{event:'*',schema:'public',table:'acoes',filter:'sala=eq.'+on.id},agenda)
     .on('postgres_changes',{event:'*',schema:'public',table:'salas',filter:'id=eq.'+on.id},agenda)
     .subscribe(st=>{on.live=st==='SUBSCRIBED';const l=$('lb-live');l.textContent=on.live?'● ao vivo':'conectando…';l.classList.toggle('off',!on.live);if(on.live)agenda()});
   on.poll=setInterval(()=>{if(!document.hidden)refresh()},on.live?8000:4000);
+  acertaRelogio();
 }
 function desconectar(){if(on.ch){try{api().sb.removeChannel(on.ch)}catch(e){}on.ch=null}clearInterval(on.poll)}
 let agT=0;function agenda(){clearTimeout(agT);agT=setTimeout(refresh,150)}
@@ -750,24 +817,40 @@ async function refresh(){
   if(!on.id||!api())return;if(refreshing){refreshAgain=true;return}refreshing=true;
   try{
     const sb=api().sb,id=on.id;
-    const [sr,pr]=await Promise.all([sb.from('salas').select('id,codigo,host,rodada,cnt,host_narra').eq('id',id).maybeSingle(),
+    const [sr,pr]=await Promise.all([sb.from('salas').select('id,codigo,host,rodada,cnt,host_narra,fase,fase_ate,dia,modo,tempos,vencedor').eq('id',id).maybeSingle(),
       sb.from('sala_jogadores').select('user_id,nome,entrou_em').eq('sala',id).order('entrou_em')]);
     if(id!==on.id)return;
     if(sr.error||pr.error){const e=sr.error||pr.error;if(/fetch|network/i.test(e.message||''))return;throw e}
     if(!sr.data||!pr.data.some(p=>p.user_id===meId())){sairLocal('A sala foi fechada ou você saiu dela.');return}
     const s=sr.data;on.cod=s.codigo;on.host=s.host;on.players=pr.data;
-    if(Date.now()-on.editAt>2500){on.cnt=Object.assign({assassino:1,medico:1,detetive:1,narrador:0},s.cnt||{});on.narra=!!s.host_narra}
+    if(Date.now()-on.editAt>2500){on.cnt=Object.assign({assassino:1,medico:1,detetive:1,narrador:0},s.cnt||{});on.narra=!!s.host_narra;on.modo=s.modo||'online';on.tempos=Object.assign({noite:45,dia:120,voto:45},s.tempos||{})}
     const nova=s.rodada!==on.rodada;on.rodada=s.rodada;
+    const faseAnt=on.fase,diaAnt=on.dia;
+    on.fase=s.fase||'lobby';on.fase_ate=s.fase_ate?Date.parse(s.fase_ate):null;on.dia=s.dia||0;on.vencedor=s.vencedor;
+    if(on.fase!==faseAnt||on.dia!==diaAnt)on.sel=null;
     if(s.rodada>0&&(nova||!on.minha||on.minha.rodada!==s.rodada)){
       const {data:c}=await sb.from('cartas').select('rodada,nome,funcao').eq('sala',id).eq('rodada',s.rodada).eq('user_id',meId()).maybeSingle();
-      on.minha=c||null;
+      on.minha=c||null;on.parceiros=[];
       let visto=0;try{visto=+localStorage.getItem('cd-visto-'+id)||0}catch(e){}
       if(c&&visto<s.rodada){try{localStorage.setItem('cd-visto-'+id,s.rodada)}catch(e){}
-        if($('v-lobby').classList.contains('on')||$('v-online').classList.contains('on')){verCarta(true)}}
+        if(['v-lobby','v-online','v-jogo'].some(v=>$(v).classList.contains('on'))){verCarta(true)}}
       $('lb-list').hidden=true;$('lb-reveal').textContent='🔒 Narrador: ver quem é quem';
     }
+    if(emJogo()){
+      const [pa,ac]=await Promise.all([sb.from('partida').select('user_id,nome,vivo,revelada,morreu').eq('sala',id).eq('rodada',s.rodada),
+        sb.from('acoes').select('dia,user_id,tipo,alvo,resultado').eq('sala',id).eq('rodada',s.rodada)]);
+      if(id!==on.id)return;
+      on.partida=pa.data||[];on.acoes=ac.data||[];
+      if(on.minha&&on.minha.funcao==='assassino'&&!on.parceiros.length){
+        const {data}=await sb.from('cartas').select('user_id,nome').eq('sala',id).eq('rodada',s.rodada).eq('funcao','assassino');
+        on.parceiros=(data||[]).filter(x=>x.user_id!==meId());if(!on.parceiros.length)on.parceiros=[{}]}
+      if(faseAnt!==on.fase&&faseAnt!=='lobby'||diaAnt!==on.dia&&faseAnt!=='lobby')efeitoFase();
+      if($('v-lobby').classList.contains('on')||$('v-online').classList.contains('on'))abrirJogo();
+    }else{on.partida=[];on.acoes=[];
+      if($('v-jogo').classList.contains('on'))abrirLobby()}
     if($('v-lobby').classList.contains('on'))renderLobby();
-    carregaMsgs();
+    if($('v-jogo').classList.contains('on'))renderJogo();
+    chatInput();carregaMsgs();
   }catch(e){toast(errOn(e))}
   finally{refreshing=false;if(refreshAgain){refreshAgain=false;refresh()}}
 }
@@ -775,34 +858,43 @@ function sairLocal(msg){
   desconectar();try{localStorage.removeItem('cd-sala')}catch(e){}
   try{history.replaceState(null,'','/cidade-dorme')}catch(e){}
   on.id=null;on.minha=null;on.rodada=0;limpaChat();
-  if($('v-lobby').classList.contains('on')||onMode){setOnMode(false);abrirEntrada();if(msg)toast(msg)}
+  if($('v-lobby').classList.contains('on')||$('v-jogo').classList.contains('on')||onMode){setOnMode(false);abrirEntrada();if(msg)toast(msg)}
 }
 const souHost=()=>on.host===meId();
-const comCarta=()=>on.players.length-(on.narra?1:0);
-function validaOn(){const n=comCarta(),c=on.cnt,nr=on.narra?0:c.narrador,tot=c.assassino+c.medico+c.detetive+nr;
-  if(n<3)return 'Esperando a galera… precisa de pelo menos 3 pessoas recebendo carta.';
+const comCarta=()=>on.players.length-(on.modo==='cartas'&&on.narra?1:0);
+const narraOn=()=>on.modo==='cartas'&&on.narra;
+function validaOn(){const n=comCarta(),c=on.cnt,nr=on.modo==='online'||on.narra?0:c.narrador,tot=c.assassino+c.medico+c.detetive+nr,min=on.modo==='online'?4:3;
+  if(n<min)return `Esperando a galera… precisa de pelo menos ${min} jogadores.`;
   if(c.assassino<1)return 'Precisa de pelo menos 1 assassino! 🔪';
   if(tot>n)return 'Tem mais cartas do que jogadores!';
   if(c.assassino>=n-nr-c.assassino)return 'Assassinos demais! Eles precisam ser minoria.';
   return ''}
+const TEMPOS={noite:[30,45,60,90],dia:[60,90,120,180,300],voto:[30,45,60,90]};
+const fmtT=x=>x>=60?(x%60?`${Math.floor(x/60)}min${x%60}`:`${x/60}min`):`${x}s`;
 function renderLobby(){
-  const me=meId(),host=souHost();
+  const me=meId(),host=souHost(),onl=on.modo==='online';
   $('lb-cod').textContent=on.cod;$('lb-n').textContent=`Jogadores (${on.players.length})`;
   $('lb-pl').innerHTML=on.players.map((p,i)=>`<div class="pc${p.user_id===me?' me':''}"${p.user_id!==me?` data-u="${esc(p.user_id)}" data-n="${esc(p.nome)}"`:''}><span class="av" style="background:${AV[i%AV.length]}">${p.user_id===on.host?'👑':esc(p.nome[0].toUpperCase())}</span><span>${esc(p.nome)}</span>${p.user_id===me?'<i>você</i>':''}${host&&p.user_id!==me?`<button data-kick="${esc(p.user_id)}" aria-label="Tirar ${esc(p.nome)} da sala">✕</button>`:''}</div>`).join('');
   $('lb-host').hidden=!host;
-  if(host){$('lb-narra').checked=on.narra;
-    const ks=SPECIAL.filter(k=>!(on.narra&&k==='narrador'));
+  if(host){
+    $('lb-modo').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===on.modo));
+    $('lb-mdesc').textContent=onl?'Cada um joga do seu celular, de onde estiver: o app faz o papel do narrador, com noite, dia, chat e votação com tempo.':'Só sorteia as cartas; um narrador conduz o jogo ao vivo (presencial ou em chamada).';
+    $('lb-tempos').hidden=!onl;$('lb-narra-l').hidden=onl;$('lb-narra').checked=on.narra;
+    if(onl)$('lb-tempos').innerHTML=[['noite','🌙 Noite'],['dia','☀️ Dia'],['voto','🗳️ Voto']].map(([k,l])=>`<div class="trow"><b>${l}</b>${TEMPOS[k].map(v=>`<button type="button" data-tk="${k}" data-tv="${v}" class="${on.tempos[k]===v?'on':''}">${fmtT(v)}</button>`).join('')}</div>`).join('');
+    const ks=SPECIAL.filter(k=>!((onl||on.narra)&&k==='narrador'));
     $('lb-roles').innerHTML=ks.map(k=>`<div class="rr" style="${rvars(k)}"><div class="pic">${pic(k)}</div><div class="tx"><b>${k==='narrador'?ROLES[k].n:ROLES[k].pl}</b><small>${ROLES[k].s}</small></div><div class="step"><button class="sb" data-ok="${k}" data-d="-1" aria-label="Menos ${ROLES[k].pl}">−</button><span class="num">${on.cnt[k]}</span><button class="sb" data-ok="${k}" data-d="1" aria-label="Mais ${ROLES[k].pl}">+</button></div></div>`).join('')}
-  const c=on.cnt,nr=on.narra?0:c.narrador,civ=Math.max(0,comCarta()-c.assassino-c.medico-c.detetive-nr);
-  $('lb-sum').innerHTML=(on.narra?`<span>🎙️ narrador: ${esc((on.players.find(p=>p.user_id===on.host)||{}).nome||'anfitrião')}</span>`:'')+SPECIAL.filter(k=>k!=='narrador'||!on.narra).filter(k=>c[k]).map(k=>`<span>${c[k]} ${(c[k]>1?ROLES[k].pl:ROLES[k].n).toLowerCase()}</span>`).join('')+`<span>${civ} ${civ===1?'civil':'civis'}</span>`;
+  const c=on.cnt,nr=onl||on.narra?0:c.narrador,civ=Math.max(0,comCarta()-c.assassino-c.medico-c.detetive-nr);
+  $('lb-sum').innerHTML=(onl?`<span>🎮 online · 🌙${fmtT(on.tempos.noite)} ☀️${fmtT(on.tempos.dia)} 🗳️${fmtT(on.tempos.voto)}</span>`:'')+(narraOn()?`<span>🎙️ narrador: ${esc((on.players.find(p=>p.user_id===on.host)||{}).nome||'anfitrião')}</span>`:'')+SPECIAL.filter(k=>k!=='narrador'||!(onl||on.narra)).filter(k=>c[k]).map(k=>`<span>${c[k]} ${(c[k]>1?ROLES[k].pl:ROLES[k].n).toLowerCase()}</span>`).join('')+`<span>${civ} ${civ===1?'civil':'civis'}</span>`;
   const m=host?validaOn():'';$('lb-msg').textContent=m&&on.players.length>=2?m:'';
-  $('lb-main').hidden=!host;$('lb-main').disabled=!!m;$('lb-main').textContent=on.rodada?'🔀 Nova rodada':'Sortear cartas ✨';
+  $('lb-main').hidden=!host;$('lb-main').disabled=!!m;$('lb-main').textContent=onl?'Começar partida 🎮':on.rodada?'🔀 Nova rodada':'Sortear cartas ✨';
   const w=$('lb-wait');
-  if(!host){w.hidden=false;w.innerHTML=on.rodada&&on.minha?`Rodada <b>${on.rodada}</b> · fechem os olhos 🌙`:on.rodada?'Você entra na próxima rodada<span class="dots"></span>':'Esperando o anfitrião sortear<span class="dots"></span>'}
+  if(!host){w.hidden=false;w.innerHTML=onl?'Esperando o anfitrião começar a partida<span class="dots"></span>':on.rodada&&on.minha?`Rodada <b>${on.rodada}</b> · fechem os olhos 🌙`:on.rodada?'Você entra na próxima rodada<span class="dots"></span>':'Esperando o anfitrião sortear<span class="dots"></span>'}
   else if(on.players.length<2){w.hidden=false;w.innerHTML='Chame a galera com o botão <b>Convidar</b> 📤'}else w.hidden=true;
-  $('lb-card').hidden=!on.minha;
-  $('lb-narr').hidden=!(on.minha&&on.minha.funcao==='narrador');
+  $('lb-card').hidden=!(on.minha&&!onl);
+  $('lb-narr').hidden=!(on.minha&&on.minha.funcao==='narrador'&&!onl);
 }
+$('lb-modo').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||b.dataset.m===on.modo)return;on.modo=b.dataset.m;sfx.click();salvaConfig();renderLobby()});
+$('lb-tempos').addEventListener('click',e=>{const b=e.target.closest('[data-tk]');if(!b)return;on.tempos[b.dataset.tk]=+b.dataset.tv;sfx.click();salvaConfig();renderLobby()});
 $('lb-roles').addEventListener('click',e=>{const b=e.target.closest('button[data-ok]');if(!b)return;
   const k=b.dataset.ok,d=+b.dataset.d,v=on.cnt[k]+d,mx=ROLES[k].max??20;
   if(v<0||v>mx){sfx.err();again(b.closest('.rr'),'wig');return}
@@ -810,7 +902,7 @@ $('lb-roles').addEventListener('click',e=>{const b=e.target.closest('button[data
 $('lb-narra').onchange=e=>{on.narra=e.target.checked;if(on.narra)on.cnt.narrador=0;sfx.click();salvaConfig();renderLobby()};
 let cfgT=0;
 function salvaConfig(){on.editAt=Date.now();clearTimeout(cfgT);cfgT=setTimeout(async()=>{on.editAt=Date.now();
-  const {error}=await api().sb.from('salas').update({cnt:on.cnt,host_narra:on.narra,atualizada_em:new Date().toISOString()}).eq('id',on.id);
+  const {error}=await api().sb.from('salas').update({cnt:on.cnt,host_narra:on.narra,modo:on.modo,tempos:on.tempos,atualizada_em:new Date().toISOString()}).eq('id',on.id);
   if(error)toast(errOn(error))},350)}
 $('lb-pl').addEventListener('click',async e=>{const b=e.target.closest('[data-kick]');if(!b){const c=e.target.closest('[data-u]');if(c)cutucar(c);return}
   if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='?';sfx.err();setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='✕'}},3000);return}
@@ -818,9 +910,9 @@ $('lb-pl').addEventListener('click',async e=>{const b=e.target.closest('[data-ki
   if(error)toast(errOn(error));else{sfx.down();refresh()}});
 $('lb-main').onclick=()=>comBotao($('lb-main'),'Embaralhando…',async()=>{
   clearTimeout(cfgT);
-  const up=await api().sb.from('salas').update({cnt:on.cnt,host_narra:on.narra,atualizada_em:new Date().toISOString()}).eq('id',on.id);
+  const up=await api().sb.from('salas').update({cnt:on.cnt,host_narra:on.narra,modo:on.modo,tempos:on.tempos,atualizada_em:new Date().toISOString()}).eq('id',on.id);
   if(up.error){onMsg('lb-msg',errOn(up.error));return}
-  const {error}=await api().sb.rpc('sortear',{p_sala:on.id});
+  const {error}=await api().sb.rpc(on.modo==='online'?'iniciar_partida':'sortear',{p_sala:on.id});
   if(error){onMsg('lb-msg',errOn(error));return}
   on.editAt=0;await refresh();
 });
@@ -828,10 +920,10 @@ $('lb-card').onclick=()=>{sfx.click();verCarta(false)};
 function verCarta(nova){
   if(!on.minha)return;setOnMode(true);
   deal=[{name:on.minha.nome,role:on.minha.funcao}];idx=0;show('v-deal');showCard(true);
-  $('pass-hint').textContent=nova?`Rodada ${on.rodada} · sua carta chegou!`:`Rodada ${on.rodada} · sua carta`;
+  $('pass-hint').textContent=on.modo==='online'?(nova?'A partida começou · sua carta!':'Sua carta'):nova?`Rodada ${on.rodada} · sua carta chegou!`:`Rodada ${on.rodada} · sua carta`;
   if(nova){sfx.win();buzz([60,40,60])}
 }
-function fimCartaOnline(){abrirLobby()}
+function fimCartaOnline(){if(emJogo())abrirJogo();else abrirLobby()}
 $('lb-reveal').onclick=()=>{sfx.click();if(!$('lb-list').hidden){$('lb-list').hidden=true;$('lb-reveal').textContent='🔒 Narrador: ver quem é quem';return}
   askNarr(async()=>{const {data,error}=await api().sb.from('cartas').select('nome,funcao').eq('sala',on.id).eq('rodada',on.rodada);
     if(error){toast(errOn(error));return}
@@ -848,6 +940,137 @@ $('lb-share').onclick=async()=>{sfx.click();const url=location.origin+'/cidade-d
   if(navigator.share){try{await navigator.share({title:'Cidade Dorme · ProcergCast',text:txt,url});return}catch(e){if(e&&e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(txt+' '+url);toast('Link copiado! Cole no grupo 📋')}catch(e){toast('Código da sala: '+on.cod)}};
 
+/* ===================== PARTIDA ONLINE (o app é o narrador) ===================== */
+const emJogo=()=>on.modo==='online'&&on.rodada>0&&on.fase!=='lobby'&&!!on.id;
+const ativo=()=>['noite','dia','votacao'].includes(on.fase);
+async function acertaRelogio(){try{const t0=Date.now();const {data}=await api().sb.rpc('hora');if(data)on.skew=Date.parse(data)-(t0+Date.now())/2}catch(e){}}
+const agora=()=>Date.now()+on.skew;
+const eu=()=>on.partida.find(p=>p.user_id===meId());
+const vivos=()=>on.partida.filter(p=>p.vivo);
+const nomeDe=uid=>(on.partida.find(p=>p.user_id===uid)||on.players.find(p=>p.user_id===uid)||{}).nome||'?';
+const ACAO={assassino:{t:'matar',v:'🔪 Eliminar',ic:'🔪'},medico:{t:'salvar',v:'💉 Salvar',ic:'💉'},detetive:{t:'investigar',v:'🔎 Investigar',ic:'🔎'}};
+function abrirJogo(){setOnMode(false);$('jg-chat').appendChild($('lb-chat'));$('jg-t').textContent='Sala '+on.cod;renderJogo();chatInput();show('v-jogo');const l=$('ch-l');l.scrollTop=l.scrollHeight}
+function minhaAcao(t){return on.acoes.find(a=>a.user_id===meId()&&a.dia===on.dia&&a.tipo===t)}
+function podeAlvo(p){
+  const e=eu();if(!e||!e.vivo||!p.vivo)return false;
+  if(on.fase==='votacao')return p.user_id!==meId();
+  if(on.fase==='noite'&&on.minha){const f=on.minha.funcao;
+    if(f==='medico')return true;
+    if(f==='detetive')return p.user_id!==meId()&&!minhaAcao('investigar');
+    if(f==='assassino')return p.user_id!==meId()&&!on.parceiros.some(x=>x.user_id===p.user_id)}
+  return false}
+function renderJogo(){
+  if(!emJogo())return;
+  const F={noite:['🌙',`Noite ${on.dia}`,'A cidade dorme…'],dia:['☀️',`Dia ${on.dia}`,'Conversem e achem os assassinos'],votacao:['🗳️','Votação',`Dia ${on.dia} · quem sai?`],
+    fim:['🏆','Fim de jogo',on.vencedor==='cidade'?'A cidade venceu!':'Os assassinos venceram!']}[on.fase]||['🎮','Partida',''];
+  const fz=$('jg-fase');fz.dataset.f=on.fase;$('jg-fe').textContent=F[0];$('jg-ft').textContent=F[1];$('jg-fs').textContent=F[2];
+  tick();
+  const e=eu(),f=on.minha&&on.minha.funcao;
+  const rb=$('jg-role');
+  if(on.minha){rb.hidden=false;rb.style.cssText=rvars(f);
+    rb.innerHTML=`<div class="pic">${pic(f)}</div><span>Você é ${ROLES[f].n}${e&&!e.vivo?' · 💀 fora do jogo':''}<small>${f==='assassino'&&on.parceiros.length&&on.parceiros[0].nome?'Parceiro(s): '+on.parceiros.map(x=>esc(x.nome)).join(', '):'Toque pra ver sua carta'}</small></span>`}
+  else rb.hidden=true;
+  // vencedor
+  const w=$('jg-win');
+  if(on.fase==='fim'){const ganhei=on.minha&&((on.vencedor==='cidade')!==(f==='assassino'));w.hidden=false;w.className='win'+(on.vencedor==='assassinos'?' mal':'');
+    w.innerHTML=`<b>${on.vencedor==='cidade'?'🏆 A cidade venceu!':'🔪 Os assassinos venceram!'}</b><p>${on.minha?(ganhei?'Você ganhou! 🎉':'Não foi dessa vez… 😅'):'Boa partida!'}</p>`}
+  else w.hidden=true;
+  // instrução
+  let ins='',det='';
+  const invs=on.acoes.filter(a=>a.user_id===meId()&&a.tipo==='investigar');
+  if(invs.length)det=`<div class="det">${invs.map(a=>`<span>🔎 ${esc(nomeDe(a.alvo))}: ${a.resultado?'<b style="color:#ff8fa3">ASSASSINO 🔪</b>':'inocente ✅'}</span>`).join('')}</div>`;
+  if(on.fase==='fim')ins='Todas as cartas foram reveladas 👇';
+  else if(!e)ins='👀 Você está assistindo. Entra na próxima partida!';
+  else if(!e.vivo)ins='💀 Você está fora. Assista e reaja… mas sem entregar nada! 🤐';
+  else if(on.fase==='noite'){
+    if(f==='civil')ins='😴 Você é civil. Feche os olhos e espere o dia chegar…';
+    else{const a=minhaAcao(ACAO[f].t);
+      if(f==='assassino'){ins=a?`🔪 Você escolheu <b>${esc(nomeDe(a.alvo))}</b>. Pode trocar até o tempo acabar.`:'🔪 Escolha quem eliminar esta noite.';
+        const pa=on.acoes.filter(x=>x.tipo==='matar'&&x.dia===on.dia&&x.user_id!==meId());
+        if(pa.length)ins+=`<div class="det">${pa.map(x=>`<span>🤝 ${esc(nomeDe(x.user_id))} → ${esc(nomeDe(x.alvo))}</span>`).join('')}</div>`}
+      if(f==='medico')ins=a?`💉 Você vai proteger <b>${esc(nomeDe(a.alvo))}</b>. Pode trocar até o tempo acabar.`:'💉 Escolha quem salvar esta noite (pode ser você).';
+      if(f==='detetive')ins=a?`🔎 <b>${esc(nomeDe(a.alvo))}</b> ${a.resultado?'<b style="color:#ff8fa3">É ASSASSINO! 🔪</b>':'é inocente ✅'}`:'🔎 Escolha alguém pra investigar. A resposta vem na hora!'}}
+  else if(on.fase==='dia')ins='🗣️ Hora de conversar no chat! Quem tá suspeito? 🤨';
+  else if(on.fase==='votacao'){const a=minhaAcao('votar');ins=a?(a.alvo?`🗳️ Seu voto: <b>${esc(nomeDe(a.alvo))}</b>. Dá pra mudar até acabar o tempo.`:'🗳️ Você pulou o voto.'):'🗳️ Toque em quem você quer eliminar e confirme.'}
+  $('jg-ins').innerHTML=ins+(f==='detetive'&&invs.length&&!(on.fase==='noite'&&minhaAcao('investigar')&&invs.length===1)?det:'');
+  // votos
+  const votos={},quem={};
+  if(on.fase==='votacao')on.acoes.filter(a=>a.tipo==='votar'&&a.dia===on.dia&&a.alvo).forEach(a=>{votos[a.alvo]=(votos[a.alvo]||0)+1;(quem[a.alvo]=quem[a.alvo]||[]).push(nomeDe(a.user_id))});
+  const meuAlvo=on.fase==='noite'&&f&&ACAO[f]?(minhaAcao(ACAO[f].t)||{}).alvo:on.fase==='votacao'?(minhaAcao('votar')||{}).alvo:null;
+  if(on.sel&&!on.partida.some(p=>p.user_id===on.sel&&podeAlvo(p)))on.sel=null;
+  const ordem=[...on.partida].sort((a,b)=>(b.vivo-a.vivo)||a.nome.localeCompare(b.nome));
+  $('jg-pl').innerHTML=ordem.map(p=>{const i=on.players.findIndex(x=>x.user_id===p.user_id);const alvo=podeAlvo(p);
+    const parc=on.parceiros.some(x=>x.user_id===p.user_id);
+    const sub=!p.vivo?`💀 ${p.revelada?ROLES[p.revelada].n:''}`:on.fase==='fim'&&p.revelada?ROLES[p.revelada].n:quem[p.user_id]?esc(quem[p.user_id].join(', ')):p.user_id===meId()?'você':'';
+    return `<div class="pj${alvo?' alvo':''}${on.sel===p.user_id?' sel':''}${meuAlvo===p.user_id?' meu':''}${p.vivo?'':' morto'}" data-p="${esc(p.user_id)}"${alvo?' role="button" tabindex="0"':''}>${votos[p.user_id]?`<span class="vt">${votos[p.user_id]}</span>`:''}${parc?'<span class="tag">🔪</span>':''}<span class="av" style="background:${AV[(i<0?7:i)%AV.length]}">${p.vivo?esc(p.nome[0].toUpperCase()):'💀'}</span><span class="nm">${esc(p.nome)}</span><small>${sub}</small></div>`}).join('');
+  // botões de ação
+  let acts='';
+  if(e&&e.vivo&&on.sel){const n=esc(nomeDe(on.sel));
+    if(on.fase==='votacao')acts=`<button class="big" id="jg-ok">🗳️ Votar em ${n}</button>`;
+    else if(on.fase==='noite'&&ACAO[f])acts=`<button class="big" id="jg-ok">${ACAO[f].v} ${n}</button>`}
+  if(e&&e.vivo&&on.fase==='votacao'&&!(minhaAcao('votar')&&!minhaAcao('votar').alvo))acts+='<button class="ghost" id="jg-pula">🤷 Pular voto</button>';
+  $('jg-acts').innerHTML=acts;
+  // anfitrião
+  let hb='';
+  if(souHost()){
+    if(on.fase==='dia')hb+='<button class="ghost" id="jg-vot">⏩ Ir direto pra votação</button>';
+    if(on.fase==='fim')hb+='<button class="big" id="jg-novo">🔁 Jogar de novo</button><button class="ghost" id="jg-lob">🏠 Voltar pra sala</button>';
+    else hb+='<button class="ghost" id="jg-end">⛔ Encerrar partida</button>';
+  }else if(on.fase==='fim')hb='<p class="wait">Esperando o anfitrião<span class="dots"></span></p>';
+  $('jg-host').innerHTML=hb;
+}
+$('jg-role').onclick=()=>{sfx.click();verCarta(false)};
+$('jg-pl').addEventListener('click',e=>{const c=e.target.closest('.pj.alvo');if(!c)return;const p=on.partida.find(x=>x.user_id===c.dataset.p);if(!p||!podeAlvo(p))return;
+  on.sel=on.sel===p.user_id?null:p.user_id;sfx.click();buzz(10);renderJogo();if(on.sel)$('jg-acts').scrollIntoView({behavior:'smooth',block:'nearest'})});
+$('jg-pl').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.pj.alvo')){e.preventDefault();e.target.click()}});
+$('jg-acts').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='jg-ok')comBotao(b,'…',async()=>{const alvo=on.sel;
+    if(on.fase==='votacao'){const {error}=await api().sb.rpc('votar',{p_sala:on.id,p_alvo:alvo});if(error){toast(errOn(error));sfx.err();return}sfx.up();toast('Voto registrado 🗳️')}
+    else{const {data,error}=await api().sb.rpc('acao_noite',{p_sala:on.id,p_alvo:alvo});if(error){toast(errOn(error));sfx.err();return}
+      if(data&&data.tipo==='investigar'){const n=nomeDe(alvo);on.acoes.push({dia:on.dia,user_id:meId(),tipo:'investigar',alvo,resultado:!!data.resultado});if(data.resultado){sfx.flip('assassino');buzz([100,50,100]);toast(`🔎 ${n} É ASSASSINO! 🔪`)}else{sfx.up();toast(`🔎 ${n} é inocente ✅`)}}
+      else{sfx.up();toast(data&&data.tipo==='matar'?'🔪 Escolha feita… shh 🤫':'💉 Proteção marcada!')}}
+    if(on.minha.funcao!=='detetive'||on.fase==='votacao'){const t=on.fase==='votacao'?'votar':ACAO[on.minha.funcao].t;on.acoes=on.acoes.filter(a=>!(a.user_id===meId()&&a.dia===on.dia&&a.tipo===t));
+     on.acoes.push({dia:on.dia,user_id:meId(),tipo:t,alvo,resultado:null})}
+    on.sel=null;renderJogo();refresh()});
+  if(b.id==='jg-pula')comBotao(b,'…',async()=>{const {error}=await api().sb.rpc('votar',{p_sala:on.id,p_alvo:null});if(error){toast(errOn(error));return}on.sel=null;sfx.down();await refresh()});
+});
+let endT=0;
+$('jg-host').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='jg-vot')comBotao(b,'…',async()=>{const {error}=await api().sb.rpc('ir_votacao',{p_sala:on.id});if(error)toast(errOn(error));await refresh()});
+  if(b.id==='jg-end'){if(!endT){endT=setTimeout(()=>endT=0,3000);toast('Toque de novo pra encerrar a partida');sfx.err();return}clearTimeout(endT);endT=0;
+    comBotao(b,'…',async()=>{const {error}=await api().sb.rpc('encerrar_partida',{p_sala:on.id});if(error)toast(errOn(error));await refresh()})}
+  if(b.id==='jg-lob')comBotao(b,'…',async()=>{const {error}=await api().sb.rpc('encerrar_partida',{p_sala:on.id});if(error)toast(errOn(error));await refresh()});
+  if(b.id==='jg-novo')comBotao(b,'Embaralhando…',async()=>{const {error}=await api().sb.rpc('iniciar_partida',{p_sala:on.id});if(error){toast(errOn(error));sfx.err()}await refresh()});
+});
+$('jg-sair').onclick=()=>$('lb-sair').click();
+function chatInput(){
+  let pode=true,ph='Manda a resenha…';
+  if(emJogo()&&ativo()){const e=eu();
+    if(!e){pode=false;ph='👀 Você está assistindo'}else if(!e.vivo){pode=false;ph='💀 Mortos não falam (mas podem reagir)'}else if(on.fase==='noite'){pode=false;ph='🌙 Shh… a cidade está dormindo'}}
+  $('ch-i').disabled=!pode;$('ch-s').disabled=!pode;$('ch-i').placeholder=ph}
+function efeitoFase(){
+  if(on.fase==='noite'){[392,330,262].forEach((f,i)=>tone(f,.3,'sine',.12,i*.15));buzz(60)}
+  else if(on.fase==='dia'){[523,659,784].forEach((f,i)=>tone(f,.2,'triangle',.14,i*.1));buzz([40,40,40])}
+  else if(on.fase==='votacao'){[660,660,880].forEach((f,i)=>tone(f,.12,'square',.06,i*.14));buzz([80,40,80])}
+  else if(on.fase==='fim'){const f=on.minha&&on.minha.funcao;const ganhei=on.minha&&((on.vencedor==='cidade')!==(f==='assassino'));if(ganhei){sfx.win();confetti()}else sfx.err();buzz(200)}
+  const v=document.querySelector('#v-jogo.on .fase');if(v)again(v,'wig');
+}
+let ultAv=0,ultSeg=-1;
+function tick(){
+  if(!emJogo())return;
+  const tm=$('jg-tm'),bar=$('jg-bar');
+  if(!ativo()||!on.fase_ate){tm.textContent='';bar.style.width='0';return}
+  const rest=Math.max(0,(on.fase_ate-agora())/1000);
+  if(rest<=0&&Date.now()-ultAv>2500){ultAv=Date.now();api().sb.rpc('avancar',{p_sala:on.id}).then(()=>refresh())}
+  if(!$('v-jogo').classList.contains('on'))return;
+  const tot=(on.fase==='noite'?on.tempos.noite+(on.dia===1?15:0):on.fase==='dia'?on.tempos.dia:on.tempos.voto)||60;
+  const sg=Math.ceil(rest);tm.textContent=`${Math.floor(sg/60)}:${String(sg%60).padStart(2,'0')}`;tm.classList.toggle('urg',sg<=10&&sg>0);
+  bar.style.width=Math.min(100,rest/tot*100)+'%';
+  if(sg<=5&&sg>0&&sg!==ultSeg){ultSeg=sg;tone(1000,.05,'sine',.06)}
+}
+setInterval(tick,250);
+
 /* ---- chat, reações e cutucadas ---- */
 const REACOES=['😂','🔥','👀','🔪','🤫','💀','😴','👏','🫡','🤡'];
 let msgs=[],lastMsg=0,chatVis=true,carregandoMsgs=false;
@@ -857,7 +1080,7 @@ const corDe=uid=>{const i=on.players.findIndex(p=>p.user_id===uid);return AV[(i<
 function limpaChat(){msgs=[];lastMsg=0;$('ch-l').innerHTML='<p class="cempty">Ninguém falou nada ainda… quebra o gelo! 🧊</p>'}
 async function carregaMsgs(){
   if(!on.id||carregandoMsgs)return;carregandoMsgs=true;const id=on.id;
-  try{const {data,error}=await api().sb.from('sala_msgs').select('id,user_id,nome,texto').eq('sala',id).gt('id',lastMsg).order('id',{ascending:false}).limit(60);
+  try{const {data,error}=await api().sb.from('sala_msgs').select('id,user_id,nome,texto,sistema').eq('sala',id).gt('id',lastMsg).order('id',{ascending:false}).limit(60);
     if(!error&&id===on.id&&data.length)addMsgs(data.reverse(),!lastMsg)}finally{carregandoMsgs=false}}
 const soEmoji=t=>/^(\p{Extended_Pictographic}|\p{Emoji_Component}|‍|️|\s){1,12}$/u.test(t)&&!/^[\d#*\s]+$/.test(t);
 function addMsgs(list,inicial){
@@ -867,20 +1090,20 @@ function addMsgs(list,inicial){
   if(!msgs.length)el.innerHTML='';
   for(const m of novos){msgs.push(m);lastMsg=Math.max(lastMsg,m.id);
     const d=document.createElement('div');const me=m.user_id===meId();
-    d.className='bb'+(me?' me':'')+(soEmoji(m.texto)?' big1':'');
+    d.className='bb'+(m.sistema?' sys':me?' me':'')+(!m.sistema&&soEmoji(m.texto)?' big1':'');
     d.innerHTML=`<b style="color:${corDe(m.user_id)}">${esc(m.nome)}</b>${esc(m.texto)}`;el.appendChild(d)}
   if(msgs.length>150){msgs=msgs.slice(-120);while(el.children.length>120)el.firstChild.remove()}
   const ultimo=novos[novos.length-1],meu=ultimo.user_id===meId();
   if(perto||meu||inicial)el.scrollTop=el.scrollHeight;
-  if(!inicial&&!meu){tone(880,.06,'sine',.08);
-    if(!chatVis&&$('v-lobby').classList.contains('on'))toast(`💬 ${ultimo.nome}: ${ultimo.texto.slice(0,60)}`)}
+  if(!inicial&&!meu&&!ultimo.sistema){tone(880,.06,'sine',.08);
+    if(!chatVis&&($('v-lobby').classList.contains('on')||$('v-jogo').classList.contains('on')))toast(`💬 ${ultimo.nome}: ${ultimo.texto.slice(0,60)}`)}
 }
 if('IntersectionObserver' in window)new IntersectionObserver(es=>{chatVis=es[0].isIntersecting}).observe($('ch-l'));
 let envT=0;
 $('ch-f').onsubmit=async e=>{e.preventDefault();const i=$('ch-i'),t=i.value.trim().replace(/\s+/g,' ').slice(0,200);
   if(!t||!on.id)return;if(Date.now()-envT<600){sfx.err();return}envT=Date.now();
   const nome=meuNome();if(!nome){toast('Carregando a sala…');return}
-  i.value='';const {data,error}=await api().sb.from('sala_msgs').insert({sala:on.id,nome,texto:t}).select('id,user_id,nome,texto').single();
+  i.value='';const {data,error}=await api().sb.from('sala_msgs').insert({sala:on.id,nome,texto:t}).select('id,user_id,nome,texto,sistema').single();
   if(error){i.value=t;toast(errOn(error));return}sfx.click();addMsgs([data])};
 let reaT=0;
 $('ch-r').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b||!on.ch)return;
