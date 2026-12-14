@@ -324,6 +324,15 @@ h1 span{display:inline-block;animation:bob 2.4s ease-in-out infinite;background:
 .fly span{font-size:44px;line-height:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
 .fly small{font-size:11px;font-weight:800;background:rgba(11,18,32,.8);border-radius:99px;padding:1px 7px;margin-top:2px;white-space:nowrap}
 @keyframes fly{0%{transform:translateY(0) scale(.4);opacity:0}12%{transform:translateY(-30px) scale(1.15);opacity:1}100%{transform:translate(var(--dx),-62vh) scale(.9) rotate(var(--r));opacity:0}}
+/* PC: chat fixo na lateral direita da sala */
+@media(min-width:1000px){
+  body.sala main{max-width:1000px;padding-right:452px}
+  body.sala #lb-chat{position:fixed;z-index:6;top:max(16px,env(safe-area-inset-top));bottom:16px;right:max(16px,calc((100vw - 1000px)/2 + 16px));width:420px;margin:0;display:flex;flex-direction:column;animation:none!important;padding:8px 14px 14px;box-shadow:0 20px 50px rgba(0,0,0,.4);background:rgba(15,24,44,.94);backdrop-filter:blur(8px)}
+  body.sala #jg-chat{animation:none!important}
+  body.sala .msgs{flex:1;height:auto;min-height:0}
+  body.sala .chat .gh b{font-size:18px}
+  body.sala .pgrid{grid-template-columns:repeat(4,1fr)}
+}
 @media(max-height:720px){.moon{width:110px}.chars{margin:10px 0 4px}#v-players .lead,#v-roles .lead{display:none}h2{font-size:24px;margin-bottom:10px}.top{min-height:46px}.roles{gap:6px}.rr{padding:4px 6px 4px 4px}.rr .pic{width:44px;height:44px}.rr .pic svg{width:48px;height:48px}.rr .sb{width:36px;height:36px}.rr b{font-size:16px}.rr small{font-size:12px}.sum{margin-top:8px}.foot{padding-top:10px}.card{height:min(56dvh,460px,calc((100vw - 48px)*1.4))}.f-front .rd{font-size:13px}.f-front .rn{font-size:30px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -528,7 +537,7 @@ try{const s=JSON.parse(localStorage.getItem('cd-local')||'null');if(s&&s.n)st=Ob
 const save=()=>{try{localStorage.setItem('cd-local',JSON.stringify(st))}catch(e){}};
 let deal=[],idx=0,busy=false;
 
-function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));window.scrollTo(0,0)}
+function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));document.body.classList.toggle('sala',id==='v-lobby'||id==='v-jogo');window.scrollTo(0,0)}
 function again(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
 
 /* céu e cidade */
