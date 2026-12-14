@@ -183,7 +183,7 @@ const $ = id => document.getElementById(id);
 const show = id => { document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id)); scrollTo(0, 0); };
 const msg = (id, t, ok) => { const m = $(id); m.className = 'msg'; void m.offsetWidth; if (t) { m.textContent = t; m.classList.add(ok ? 'ok' : 'err'); } };
 const busy = (form, on) => { const b = form.querySelector('.btn'); b.disabled = on; b.classList.toggle('load', on); };
-const next = () => { const n = new URLSearchParams(location.search).get('next'); return n && /^\/(?![\/\\])[\w\-\/.]*$/.test(n) ? n : null; };
+const next = () => { const n = new URLSearchParams(location.search).get('next'); return n && /^\/(?![\/\\])[\w\-\/.]*(\?[\w=&\-]*)?$/.test(n) ? n : null; };
 const emailOk = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 let recovering = false;
 

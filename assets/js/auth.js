@@ -11,7 +11,7 @@ export const displayName = u =>
 export async function requireUser() {
   if (!sb) { location.replace('/'); return null; }
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) { location.replace('/?next=' + encodeURIComponent(location.pathname)); return null; }
+  if (!session) { location.replace('/?next=' + encodeURIComponent(location.pathname + location.search)); return null; }
   return session.user;
 }
 
