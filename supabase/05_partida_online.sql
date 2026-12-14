@@ -17,7 +17,7 @@ do $$ begin
 exception when duplicate_object then null; end $$;
 grant update (cnt, host_narra, atualizada_em, modo, tempos) on public.salas to authenticated;
 
--- quem está vivo na partida (público para a sala; a função só aparece em "revelada" quando a pessoa morre ou a partida acaba)
+-- quem está vivo na partida (público para a sala; a função só aparece em "revelada" quando a partida acaba)
 create table if not exists public.partida (
   sala     uuid not null references public.salas(id) on delete cascade,
   rodada   int  not null,
@@ -207,8 +207,8 @@ begin
       perform public._msg(p_sala, '☀️ Amanheceu! Os assassinos atacaram, mas o médico chegou a tempo e salvou a vítima! 💉');
     else
       select c.nome, c.funcao into vnome, vfunc from public.cartas c where c.sala = p_sala and c.rodada = r and c.user_id = vit;
-      update public.partida set vivo = false, revelada = vfunc, morreu = 'Noite ' || d where sala = p_sala and rodada = r and user_id = vit;
-      perform public._msg(p_sala, format('☀️ Amanheceu… 💀 %s foi encontrado(a) sem vida. Era %s.', vnome, public._nome_funcao(vfunc)));
+      update public.partida set vivo = false, morreu = 'Noite ' || d where sala = p_sala and rodada = r and user_id = vit;
+      perform public._msg(p_sala, format('☀️ Amanheceu… 💀 %s foi encontrado(a) sem vida. A carta só aparece no fim do jogo. 🤐', vnome));
     end if;
     if public._checa_fim(p_sala) then return; end if;
     update public.salas set fase = 'dia', fase_ate = now() + make_interval(secs => coalesce((s.tempos->>'dia')::int, 120)), atualizada_em = now() where id = p_sala;
@@ -248,9 +248,8 @@ begin
       perform public._msg(p_sala, '⚖️ Deu empate na votação! Ninguém foi eliminado.');
     else
       select c.nome, c.funcao into vnome, vfunc from public.cartas c where c.sala = p_sala and c.rodada = r and c.user_id = t1;
-      update public.partida set vivo = false, revelada = vfunc, morreu = 'Votação ' || d where sala = p_sala and rodada = r and user_id = t1;
-      perform public._msg(p_sala, format('🗳️ A cidade decidiu: %s foi eliminado(a) com %s voto(s). Era %s! %s', vnome, n1,
-        public._nome_funcao(vfunc), case when vfunc = 'assassino' then '🎯' else '😬' end));
+      update public.partida set vivo = false, morreu = 'Votação ' || d where sala = p_sala and rodada = r and user_id = t1;
+      perform public._msg(p_sala, format('🗳️ A cidade decidiu: %s foi eliminado(a) com %s voto(s). Era assassino ou não? Só no fim do jogo… 🤫', vnome, n1));
     end if;
     if public._checa_fim(p_sala) then return; end if;
     update public.salas set fase = 'noite', dia = d + 1,
@@ -362,8 +361,8 @@ begin
     select c.nome, c.funcao into vnome, vfunc from public.cartas c join public.partida p using (sala, rodada, user_id)
       where c.sala = p_sala and c.rodada = s.rodada and c.user_id = v_alvo and p.vivo;
     if vnome is not null then
-      update public.partida set vivo = false, revelada = vfunc, morreu = 'Saiu' where sala = p_sala and rodada = s.rodada and user_id = v_alvo;
-      perform public._msg(p_sala, format('🚪 %s saiu da partida. Era %s.', vnome, public._nome_funcao(vfunc)));
+      update public.partida set vivo = false, morreu = 'Saiu' where sala = p_sala and rodada = s.rodada and user_id = v_alvo;
+      perform public._msg(p_sala, format('🚪 %s saiu da partida.', vnome));
     end if;
   end if;
   delete from public.sala_jogadores where sala = p_sala and user_id = v_alvo;

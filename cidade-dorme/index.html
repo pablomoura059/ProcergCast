@@ -1013,7 +1013,7 @@ function renderJogo(){
   const ordem=[...on.partida].sort((a,b)=>(b.vivo-a.vivo)||a.nome.localeCompare(b.nome));
   setH('jg-pl',ordem.map(p=>{const i=on.players.findIndex(x=>x.user_id===p.user_id);const alvo=podeAlvo(p);
     const parc=on.parceiros.some(x=>x.user_id===p.user_id);
-    const sub=!p.vivo?`💀 ${p.revelada?ROLES[p.revelada].n:''}`:on.fase==='fim'&&p.revelada?ROLES[p.revelada].n:quem[p.user_id]?esc(quem[p.user_id].join(', ')):p.user_id===meId()?'você':'';
+    const sub=!p.vivo?`💀 ${p.revelada?ROLES[p.revelada].n:'fora do jogo'}`:on.fase==='fim'&&p.revelada?ROLES[p.revelada].n:quem[p.user_id]?esc(quem[p.user_id].join(', ')):p.user_id===meId()?'você':'';
     return `<div class="pj${alvo?' alvo':''}${on.sel===p.user_id?' sel':''}${meuAlvo===p.user_id?' meu':''}${p.vivo?'':' morto'}" data-p="${esc(p.user_id)}"${alvo?' role="button" tabindex="0"':''}>${votos[p.user_id]?`<span class="vt">${votos[p.user_id]}</span>`:''}${parc?'<span class="tag">🔪</span>':''}<span class="av" style="background:${AV[(i<0?7:i)%AV.length]}">${p.vivo?esc(p.nome[0].toUpperCase()):'💀'}</span><span class="nm">${esc(p.nome)}</span><small>${sub}</small></div>`}).join(''));
   // botões de ação
   let acts='';
