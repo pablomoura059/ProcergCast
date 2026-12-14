@@ -178,7 +178,7 @@ end $$;
 create or replace function public._tenta_avancar(p_sala uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 declare s public.salas; r int; d int; completo boolean; vit uuid; vnome text; vfunc text; salvo boolean;
-        t1 uuid; n1 int; n2 int; placar text;
+        t1 uuid; n1 int; n2 int; placar text; pulos int;
 begin
   select * into s from public.salas where id = p_sala for update;
   if not found or s.modo <> 'online' or s.fase not in ('noite','dia','votacao') then return; end if;
@@ -241,8 +241,15 @@ begin
         join public.partida pa on pa.sala = a.sala and pa.rodada = a.rodada and pa.user_id = a.alvo and pa.vivo
         where a.sala = p_sala and a.rodada = r and a.dia = d and a.tipo = 'votar' and a.alvo is not null
         group by pa.nome) x;
+    -- "pular voto" conta como opção: se tiver tantos votos quanto o mais votado (ou mais), ninguém sai
+    select count(*) into pulos from public.acoes a
+      join public.partida pv on pv.sala = a.sala and pv.rodada = a.rodada and pv.user_id = a.user_id and pv.vivo
+      where a.sala = p_sala and a.rodada = r and a.dia = d and a.tipo = 'votar' and a.alvo is null;
+    if pulos > 0 then placar := concat_ws(' · ', placar, 'Pular ' || pulos); end if;
     if placar is not null then perform public._msg(p_sala, '📊 Placar (anônimo): ' || placar); end if;
-    if t1 is null then
+    if t1 is not null and pulos >= n1 then
+      perform public._msg(p_sala, format('🤷 Pular voto ganhou (%s contra %s). Ninguém sai hoje!', pulos, n1));
+    elsif t1 is null then
       perform public._msg(p_sala, '🤷 Ninguém recebeu voto. Ninguém sai hoje.');
     elsif n1 = coalesce(n2, 0) then
       perform public._msg(p_sala, '⚖️ Deu empate na votação! Ninguém foi eliminado.');

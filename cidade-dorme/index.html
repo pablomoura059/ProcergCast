@@ -1003,7 +1003,7 @@ function renderJogo(){
       if(f==='medico')ins=a?`💉 Você vai proteger <b>${esc(nomeDe(a.alvo))}</b>. Pode trocar até o tempo acabar.`:'💉 Escolha quem salvar esta noite (pode ser você).';
       if(f==='detetive')ins=a?`🔎 <b>${esc(nomeDe(a.alvo))}</b> ${a.resultado?'<b style="color:#ffd166">estava na rua 🚶👀</b>':'estava em casa 🏠'}`:'🔎 Escolha alguém pra investigar: você vai saber se a pessoa estava em casa 🏠 ou na rua 🚶 esta noite.'}}
   else if(on.fase==='dia'){ins='🗣️ Hora de conversar no chat! Quem tá suspeito? 🤨';if(on.prog)ins+=`<div class="det"><span>🙋 ${on.prog.prontos} de ${on.prog.vivos} prontos pra votar</span></div>`}
-  else if(on.fase==='votacao'){const a=minhaAcao('votar');ins=(a?(a.alvo?`🗳️ Seu voto: <b>${esc(nomeDe(a.alvo))}</b>. Dá pra mudar até acabar o tempo.`:'🗳️ Você pulou o voto.'):'🗳️ Toque em quem você quer eliminar e confirme.')+' 🤫 O voto é secreto.';
+  else if(on.fase==='votacao'){const a=minhaAcao('votar');ins=(a?(a.alvo?`🗳️ Seu voto: <b>${esc(nomeDe(a.alvo))}</b>. Dá pra mudar até acabar o tempo.`:'🗳️ Você pulou o voto.'):'🗳️ Toque em quem você quer eliminar e confirme.')+' 🤫 O voto é secreto. Se "pular" empatar ou ganhar do mais votado, ninguém sai.';
     if(on.prog)ins+=`<div class="det"><span>🗳️ ${on.prog.votaram} de ${on.prog.vivos} já votaram</span></div>`}
   setH('jg-ins',ins+(f==='detetive'&&invs.length&&!(on.fase==='noite'&&minhaAcao('investigar')&&invs.length===1)?det:''));
   // votos
