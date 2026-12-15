@@ -25,16 +25,21 @@ h2{font-size:28px}
 .silver{background:linear-gradient(180deg,#fff 20%,#aab4c4);-webkit-background-clip:text;background-clip:text;color:transparent}
 /* céu */
 #sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
-  background:radial-gradient(120% 60% at 50% -10%,#16305a 0%,transparent 60%),
-    repeating-linear-gradient(0deg,transparent 0 22px,rgba(76,195,255,.035) 22px 23px),
-    repeating-linear-gradient(90deg,transparent 0 22px,rgba(76,195,255,.035) 22px 23px),var(--bg)}
-#sky svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:38vh;opacity:.9}
-.star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:tw 2.6s ease-in-out infinite}
-.star.b{width:4px;height:4px;box-shadow:0 0 8px #9fe2ff}
+  background:radial-gradient(90% 55% at 70% 0%,#15294d 0%,transparent 70%),linear-gradient(180deg,#070d1c 0%,#0b1830 62%,#122a4f 100%)}
+#sky svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:42vh}
+#sky .halo{position:absolute;left:-10%;right:-10%;bottom:6vh;height:40vh;background:radial-gradient(50% 60% at 50% 100%,rgba(76,195,255,.16),transparent 75%)}
+#sky .fog{position:absolute;left:0;right:0;bottom:0;height:16vh;background:linear-gradient(180deg,transparent,rgba(5,10,22,.92))}
+#sky .l1{fill:#1a2f52}#sky .l2{fill:#10203d}#sky .l3{fill:#08111f}
+#sky .rim{fill:#9fd8ff;opacity:.07}
+#sky .jn{fill:#ffd38a}#sky .jn.f{fill:#9fd8ff}
+.jb{animation:jb 7s ease-in-out infinite}
+@keyframes jb{0%,40%,100%{opacity:1}55%,85%{opacity:.15}}
+.ant{fill:#ff5470;animation:jb 2.4s ease-in-out infinite}
+.star{position:absolute;width:1.5px;height:1.5px;border-radius:50%;background:#dbe8ff;opacity:.7;animation:tw 4s ease-in-out infinite}
+.star.b{width:2.5px;height:2.5px;opacity:.9;box-shadow:0 0 6px rgba(159,226,255,.8)}
 @keyframes tw{50%{opacity:.15;transform:scale(.5)}}
-.win{animation:wb 5s steps(1) infinite}
 @keyframes wb{0%{opacity:1}55%{opacity:.1}75%{opacity:1}}
-.shoot{position:absolute;width:90px;height:2px;background:linear-gradient(90deg,transparent,#9fe2ff);transform:rotate(-18deg);animation:sh 8s ease-in infinite}
+.shoot{position:absolute;width:90px;height:2px;background:linear-gradient(90deg,transparent,#9fe2ff);transform:rotate(-18deg);animation:sh 14s ease-in infinite;opacity:0}
 @keyframes sh{0%,82%{left:-20%;top:8%;opacity:0}84%{opacity:1}100%{left:110%;top:30%;opacity:0}}
 main{position:relative;z-index:1;max-width:460px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 16px 0}
 .view{display:none;min-height:calc(100dvh - max(10px,env(safe-area-inset-top)));flex-direction:column}
@@ -275,8 +280,8 @@ h1 span{display:inline-block;animation:bob 2.4s ease-in-out infinite;background:
 .fase[data-f=fim],#cena[data-f=fim]{--s1:#05261e;--s2:#1f9a72;--fc:#7ee0b5;--pr:#062019;--pr2:#0c3a2d;--jn:#c9ffe6;--astro:#ffe27a}
 .fase[data-f=fim][data-v=assassinos],#cena[data-f=fim][data-v=assassinos]{--s1:#1a0309;--s2:#8f1530;--fc:#ff5470;--pr:#140207;--pr2:#2e0712;--jn:#ff8fa3}
 .fase .cen{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-.cen .pr{fill:var(--pr);transition:fill .8s}.cen .pr2{fill:var(--pr2);transition:fill .8s}
-.cen .jn{fill:var(--jn);animation:wb 6s steps(1) infinite;transition:fill .8s}
+.cen .l1{fill:var(--pr2);opacity:.75}.cen .l2{fill:color-mix(in srgb,var(--pr) 55%,var(--pr2))}.cen .l3{fill:var(--pr)}.cen .rim{fill:#fff;opacity:.06}.cen .ant{fill:#ff5470}
+.cen .jn{fill:var(--jn)}.fase[data-f=dia] .jn,#cena[data-f=dia] .jn{opacity:.3}
 .cen .astro{transform-box:view-box;transition:transform 1.2s cubic-bezier(.3,1.3,.5,1),opacity .8s}
 .cen .lua{fill:#ffe27a}.cen .sol{fill:var(--astro)}.cen .sol path{stroke:var(--astro);stroke-width:4;stroke-linecap:round}
 .cen .sol g{transform-origin:600px 44px;animation:spin 24s linear infinite}
@@ -443,7 +448,7 @@ body[data-fase=fim] #sky::after{--tint:rgba(126,224,181,.18);opacity:1}
 </style>
 </head>
 <body>
-<div id="sky" aria-hidden="true"><div class="shoot"></div><svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" id="city"></svg></div>
+<div id="sky" aria-hidden="true"><div class="shoot"></div><div class="halo"></div><svg viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice" id="city"></svg><div class="fog"></div></div>
 <main>
 
 <section class="view on" id="v-home">
@@ -646,16 +651,34 @@ let deal=[],idx=0,busy=false;
 function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));if(id!=='v-jogo')document.body.dataset.fase='';document.body.classList.toggle('sala',id==='v-lobby'||id==='v-jogo');window.scrollTo(0,0)}
 function again(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
 
+/* horizonte da cidade: 3 camadas em profundidade, topos variados, janelas esparsas */
+function skyline(W,H,seed,esc,hs=1,jd=1){
+  let k=seed;const r=()=>(k=(k*9301+49297)%233280)/233280;
+  const L=[{c:'l1',h:[.42,.82],w:[34,70],p:.05},{c:'l2',h:[.28,.6],w:[46,96],p:.09},{c:'l3',h:[.1,.3],w:[70,150],p:.11}];
+  let out='',jn='',ant='';
+  L.forEach((l,li)=>{let d='',rim='',x=-30;
+    while(x<W+30){const w=(l.w[0]+r()*(l.w[1]-l.w[0]))*esc,h=H*hs*(l.h[0]+r()*(l.h[1]-l.h[0])),y=H-h,t=r();
+      d+=`M${x.toFixed(1)} ${H}V${y.toFixed(1)}H${(x+w).toFixed(1)}V${H}Z`;
+      if(t<.22){const sw=w*(.5+r()*.2),sh=h*(.08+r()*.1),sx=x+(w-sw)/2;d+=`M${sx.toFixed(1)} ${y+1}V${(y-sh).toFixed(1)}H${(sx+sw).toFixed(1)}V${y+1}Z`;
+        if(li<2&&r()<.5){const ax=sx+sw/2,ah=14+r()*26;d+=`M${(ax-1).toFixed(1)} ${(y-sh+1).toFixed(1)}V${(y-sh-ah).toFixed(1)}H${(ax+1).toFixed(1)}V${(y-sh+1).toFixed(1)}Z`;
+          if(r()<.6)ant+=`<circle class="ant" cx="${ax.toFixed(1)}" cy="${(y-sh-ah).toFixed(1)}" r="1.8" style="animation-delay:${(r()*2).toFixed(1)}s"/>`}}
+      else if(t<.36){d+=`M${(x+w*.18).toFixed(1)} ${y+1}L${(x+w/2).toFixed(1)} ${(y-h*.22).toFixed(1)}L${(x+w*.82).toFixed(1)} ${y+1}Z`}
+      else if(t<.48){d+=`M${x.toFixed(1)} ${y+1}L${(x+w).toFixed(1)} ${(y-w*.35).toFixed(1)}V${y+1}Z`}
+      else if(t<.58&&li<2){const ax=x+w*(.3+r()*.4),ah=20+r()*40;d+=`M${(ax-1).toFixed(1)} ${y+1}V${(y-ah).toFixed(1)}H${(ax+1).toFixed(1)}V${y+1}Z`;
+        if(r()<.7)ant+=`<circle class="ant" cx="${ax.toFixed(1)}" cy="${(y-ah).toFixed(1)}" r="1.8" style="animation-delay:${(r()*2).toFixed(1)}s"/>`}
+      if(li)rim+=`M${x.toFixed(1)} ${H}V${y.toFixed(1)}h1.5V${H}Z`;
+      const gx=6*esc,gy=9*esc;
+      for(let yy=y+gy;yy<H-6;yy+=gy)for(let xx=x+gx*.8;xx<x+w-gx*.6;xx+=gx)if(r()<l.p*jd){const b=r();
+        jn+=`<rect class="jn${b<.25?' f':''}${b>.93?' jb':''}" x="${xx.toFixed(1)}" y="${yy.toFixed(1)}" width="${(2.4*esc).toFixed(1)}" height="${(3.4*esc).toFixed(1)}" opacity="${(li===0?.35:.55+r()*.4).toFixed(2)}"${b>.93?` style="animation-delay:${(r()*7).toFixed(1)}s"`:''}/>`}
+      x+=w+(r()<.3?r()*8*esc:0)}
+    out+=`<path class="${l.c}" d="${d}"/>`+(rim?`<path class="rim" d="${rim}"/>`:'');
+    if(li===0)out+=ant,ant=''});
+  return out+jn+ant}
 /* céu e cidade */
 {
   const sky=$('sky');
-  for(let i=0;i<40;i++){const s=document.createElement('i');s.className='star'+(i%7?'':' b');s.style.cssText=`left:${(i*53)%100}%;top:${(i*29)%50}%;animation-delay:${(i%9)*.3}s`;sky.appendChild(s)}
-  const cols=['#0f1b33','#13223f','#0c172b'];let h='';
-  const b=[[0,80,44],[40,120,34],[70,95,46],[112,165,36],[144,105,52],[192,135,30],[218,90,46],[260,175,38],[294,110,42],[332,140,32],[360,100,44]];
-  b.forEach(([x,hh,w],j)=>{const y=200-hh;h+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${cols[j%3]}"/><rect x="${x}" y="${y}" width="3" height="${hh}" fill="#dfe6f2" opacity=".12"/>`;
-    if(j%4===1)h+=`<path d="M${x+w/2} ${y-12}v12" stroke="${cols[j%3]}" stroke-width="3"/><circle cx="${x+w/2}" cy="${y-13}" r="2.5" fill="#ff4d6d" class="win" style="animation-delay:${j*.4}s"/>`;
-    for(let yy=y+8;yy<196;yy+=9)for(let xx=x+6;xx<x+w-5;xx+=8){const r=(xx*7+yy*3+j)%13;
-      if(r<4)h+=`<rect class="${r<1?'win':''}" style="animation-delay:${((xx+yy)%10)*.5}s" x="${xx}" y="${yy}" width="4" height="5" fill="${r===3?'#ffd166':'#4cc3ff'}" opacity="${r===2?.45:.85}"/>`}});
+  for(let i=0;i<60;i++){const s=document.createElement('i');s.className='star'+(i%9?'':' b');s.style.cssText=`left:${(i*53+i*i*7)%100}%;top:${(i*29+i*3)%55}%;animation-delay:${(i%9)*.3}s`;sky.appendChild(s)}
+  const h=skyline(1600,420,11,1);
   $('city').innerHTML=h;
   {let i=0;$('ttl').innerHTML='Cidade Dorme'.split(' ').map(w=>`<b class="w">${[...w].map(ch=>`<span style="animation-delay:${(i++)*.09}s">${ch}</span>`).join('')}</b>`).join(' ');}
   $('chars').innerHTML=['assassino','medico','detetive','narrador','civil'].map(mascot).join('');
@@ -1097,15 +1120,11 @@ const ICP={lua:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>'
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICP[n]||''}</svg>`;
 /* cenário do palco: estrelas, lua, sol e prédios com janelas */
 function cenario(){
-  let st='',pr='',jn='',x=0,k=7;const r=()=>(k=(k*9301+49297)%233280)/233280;
+  let st='',k=7;const r=()=>(k=(k*9301+49297)%233280)/233280;
   for(let i=0;i<26;i++)st+=`<circle class="est" cx="${(r()*720).toFixed(0)}" cy="${(6+r()*60).toFixed(0)}" r="${r()<.2?1.6:1}" style="animation-delay:${(r()*3).toFixed(1)}s"/>`;
-  while(x<720){const w=18+r()*26,h=28+r()*52,y=128-h,fundo=r()<.4;
-    pr+=`<rect class="${fundo?'pr2':'pr'}" x="${x.toFixed(0)}" y="${(fundo?y-10:y).toFixed(0)}" width="${w.toFixed(0)}" height="${(h+10).toFixed(0)}"/>`;
-    for(let yy=y+8;yy<120;yy+=10)for(let xx=x+4;xx<x+w-6;xx+=8)if(r()<.22)jn+=`<rect class="jn" x="${xx.toFixed(0)}" y="${yy.toFixed(0)}" width="4" height="5" style="animation-delay:${(r()*6).toFixed(1)}s"/>`;
-    x+=w+1}
   const sol=`<g class="astro sol"><circle cx="600" cy="44" r="15"/><g>${[0,45,90,135,180,225,270,315].map(a=>`<path transform="rotate(${a} 600 44)" d="M600 20v-7"/>`).join('')}</g></g>`;
   const lua=`<g class="astro lua"><circle cx="602" cy="40" r="17"/><circle cx="595" cy="35" r="3" fill="#f5c94a"/><circle cx="608" cy="47" r="2.2" fill="#f5c94a"/></g>`;
-  return st+lua+sol+pr+jn}
+  return st+lua+sol+skyline(720,128,5,.5,.62,.35)}
 document.querySelectorAll('svg.cen').forEach(s=>s.innerHTML=cenario());
 const ACAO={assassino:{t:'matar',v:'Eliminar'},medico:{t:'salvar',v:'Salvar'},detetive:{t:'investigar',v:'Investigar'}};
 function abrirJogo(){setOnMode(false);$('jg-chat').appendChild($('lb-chat'));$('jg-t').textContent='Sala '+on.cod;renderJogo();chatInput();show('v-jogo');const l=$('ch-l');l.scrollTop=l.scrollHeight}
