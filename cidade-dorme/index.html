@@ -489,10 +489,12 @@ body[data-fase=fim] #sky::after{--tint:rgba(126,224,181,.18);opacity:1}
 .rkmini li{display:flex;align-items:center;gap:10px;padding:6px 2px;font-size:14.5px;font-weight:700}
 .rkmini li+li{border-top:1px solid rgba(255,255,255,.05)}
 .rkmini .ps{width:22px;text-align:center;font-style:italic;font-weight:900;color:var(--mut)}.rkmini .ps.top{color:#ffd23f}
+.rkmini .av{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:900;font-style:italic;color:#04121f}
 .rkmini .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rkmini li.eu .n{color:var(--blue)}
 .rkmini .sts{display:flex;gap:8px;font-size:12.5px;color:var(--mut)}.rkmini .sts span{display:flex;align-items:center;gap:2px}.rkmini .sts .ic{font-size:13px}
 .rkmini .sts .a{color:#ff8fa3}.rkmini .sts .v{color:#ffe28a}.rkmini .sts .s{color:#7ee0b5}
 .rkmini strong{min-width:26px;text-align:right;font-size:18px;font-style:italic;font-weight:900}
+.rkmini li:nth-child(n+6){display:none}
 .rkmini .vz{color:var(--mut);font-size:13.5px;margin:2px 2px 6px}
 /* PC: chat fixo na lateral direita da sala */
 @media(min-width:1000px){
@@ -502,6 +504,18 @@ body[data-fase=fim] #sky::after{--tint:rgba(126,224,181,.18);opacity:1}
   body.sala .msgs{flex:1;height:auto;min-height:0}
   body.sala .chat .gh b{font-size:18px}
   body.sala .pgrid{grid-template-columns:repeat(4,1fr)}
+}
+#jg-rk .rkmini{display:none}
+/* PC largo: ranking numa coluna fixa à esquerda, espelhando o chat */
+@media(min-width:1400px){
+  body.sala main{max-width:1340px;padding-left:340px}
+  body.sala #lb-chat{right:calc((100vw - 1340px)/2 + 16px)}
+  body.sala .rkmini,body.sala #jg-rk .rkmini{display:block;position:fixed;z-index:6;top:max(16px,env(safe-area-inset-top));left:calc((100vw - 1340px)/2 + 16px);width:300px;max-height:calc(100dvh - 32px);overflow-y:auto;margin:0;padding:14px 16px 10px;border-radius:22px;animation:none!important;background:var(--panel);border:1px solid var(--line);box-shadow:0 20px 50px -20px rgba(0,0,0,.6)}
+  body.sala .rkmini[hidden]{display:none!important}
+  body.sala .rkmini .gh{margin-bottom:10px}body.sala .rkmini .gh b{font-size:18px}
+  body.sala .rkmini li:nth-child(n+6){display:flex}
+  body.sala .rkmini li{flex-wrap:wrap;padding:9px 2px;row-gap:2px}
+  body.sala .rkmini .sts{order:3;width:100%;padding-left:70px}
 }
 @media(max-height:720px){.moon{width:110px}.chars{margin:10px 0 4px}#v-players .lead,#v-roles .lead{display:none}h2{font-size:24px;margin-bottom:10px}.top{min-height:46px}.roles{gap:6px}.rr{padding:4px 6px 4px 4px}.rr .pic{width:44px;height:44px}.rr .pic svg{width:48px;height:48px}.rr .sb{width:36px;height:36px}.rr b{font-size:16px}.rr small{font-size:12px}.sum{margin-top:8px}.foot{padding-top:10px}.card{height:min(56dvh,460px,calc((100vw - 48px)*1.4))}.f-front .rd{font-size:13px}.f-front .rn{font-size:30px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -647,6 +661,7 @@ body[data-fase=fim] #sky::after{--tint:rgba(126,224,181,.18);opacity:1}
   <div class="ins" id="jg-ins"></div>
   <div class="pgrid" id="jg-pl"></div>
   <div class="acts" id="jg-acts"></div>
+  <div id="jg-rk"></div>
   <div id="jg-chat"></div>
   <div class="hostbar" id="jg-host"></div>
   <div style="height:max(20px,env(safe-area-inset-bottom))"></div>
@@ -1008,7 +1023,7 @@ async function entrarSala(cod,nome,criou){
   sfx.win();if(criou)confetti();toast(criou?`Sala ${on.cod} criada!`:`Você entrou na sala ${on.cod}`);
   conectar();abrirLobby();await refresh();return true;
 }
-function abrirLobby(){setOnMode(false);$('v-lobby').insertBefore($('lb-chat'),$('lb-narr'));$('lb-cod').textContent=on.cod;$('lb-t').textContent='Sala '+on.cod;renderLobby();show('v-lobby')}
+function abrirLobby(){setOnMode(false);$('v-lobby').insertBefore($('lb-chat'),$('lb-narr'));$('lb-pl').after($('lb-rk'));$('lb-cod').textContent=on.cod;$('lb-t').textContent='Sala '+on.cod;renderLobby();show('v-lobby')}
 function conectar(){
   desconectar();const sb=api().sb;
   on.ch=sb.channel('sala-'+on.id,{config:{broadcast:{self:false}}})
@@ -1171,7 +1186,9 @@ const ICP={lua:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>'
   sol:'<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>',
   urna:'<path d="M3.5 12.5h17v8h-17z"/><path d="M7.5 12.5V4.5h9v8"/><path d="m10 8.5 1.6 1.6 3-3"/>',
   taca:'<path d="M7.5 3.5h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 5.5H4.5a3.2 3.2 0 0 0 3.4 4.4M16.5 5.5h3a3.2 3.2 0 0 1-3.4 4.4M12 13.5v3.5M8 20.5h8M9.5 17h5"/>',
-  faca:'<path d="M20.5 3.5c-4.5 1-9.6 5.8-11.8 9.8l2 2c4-2.2 8.8-7.3 9.8-11.8z"/><path d="m8.7 13.3-4.6 4.6 2 2 4.6-4.6"/>',
+  faca:'<path d="M20.5 3.5l-.9 4.1-7.9 7.9-3.2-3.2 7.9-7.9z"/><path d="m6.9 10.6 6.5 6.5M9.9 15.6l-4.2 4.2"/><circle cx="4.9" cy="20.1" r=".9"/>',
+  mira:'<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.6"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/>',
+  cruz:'<path d="M9.3 3.5h5.4v5.8h5.8v5.4h-5.8v5.8H9.3v-5.8H3.5V9.3h5.8z"/>',
   escudo:'<path d="M12 3 19 6v5.2c0 4.6-3 7.9-7 9.8-4-1.9-7-5.2-7-9.8V6z"/><path d="M12 8.5v6M9 11.5h6"/>',
   lupa:'<circle cx="10.5" cy="10.5" r="6"/><path d="m20 20-5.2-5.2"/>',
   caveira:'<path d="M12 3a8 8 0 0 0-8 8c0 2.6 1.2 4.4 3 5.5V20h10v-3.5c1.8-1.1 3-2.9 3-5.5a8 8 0 0 0-8-8z"/><circle cx="9" cy="11" r="1.7"/><circle cx="15" cy="11" r="1.7"/><path d="M10.5 20v-2.2M13.5 20v-2.2"/>',
@@ -1205,7 +1222,7 @@ function cenario(){
   return st+lua+sol+skyline(720,128,5,.5,.62,.35)}
 document.querySelectorAll('svg.cen').forEach(s=>s.innerHTML=cenario());
 const ACAO={assassino:{t:'matar',v:'Eliminar'},medico:{t:'salvar',v:'Salvar'},detetive:{t:'investigar',v:'Investigar'}};
-function abrirJogo(){setOnMode(false);$('jg-chat').appendChild($('lb-chat'));$('jg-t').textContent='Sala '+on.cod;renderJogo();chatInput();show('v-jogo');const l=$('ch-l');l.scrollTop=l.scrollHeight}
+function abrirJogo(){setOnMode(false);$('jg-chat').appendChild($('lb-chat'));$('jg-rk').appendChild($('lb-rk'));$('jg-t').textContent='Sala '+on.cod;renderJogo();chatInput();show('v-jogo');const l=$('ch-l');l.scrollTop=l.scrollHeight}
 function minhaAcao(t){return on.acoes.find(a=>a.user_id===meId()&&a.dia===on.dia&&a.tipo===t)}
 function podeAlvo(p){
   const e=eu();if(!e||!e.vivo||!p.vivo)return false;
@@ -1384,7 +1401,7 @@ function tick(){
 setInterval(tick,250);
 
 /* ---- ranking ---- */
-const RK=[{k:'total',n:'Geral',i:'taca'},{k:'vit_assassino',n:'Assassino',i:'faca'},{k:'primeiro_voto',n:'Faro',i:'urna'},{k:'salvamentos',n:'Salvou',i:'escudo'}];
+const RK=[{k:'total',n:'Geral',i:'taca'},{k:'vit_assassino',n:'Assassino',i:'faca'},{k:'primeiro_voto',n:'Faro',i:'mira'},{k:'salvamentos',n:'Salvou',i:'cruz'}];
 let rkDados=[],rkK='total',rkVolta='v-home';
 const corNome=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;return AV[h%AV.length]};
 async function carregaRk(){
@@ -1400,7 +1417,7 @@ function renderRkMini(){
   const l=ordenaRk('total'),me=meId();
   const h=`<div class="gh"><b>${ic('taca')} Ranking da sala</b><button class="pill" type="button" id="lb-rkv">Ver tudo</button></div>`;
   if(!l.length){setH('lb-rk',h+'<p class="vz">Zerado. Joguem uma partida online pra começar a pontuar!</p>');return}
-  setH('lb-rk',h+`<ol>${l.slice(0,5).map(x=>`<li class="${x.user_id===me?'eu':''}"><span class="ps${x.total>0&&x.pos<=3?' top':''}">${x.total>0?x.pos:'–'}</span><span class="n">${esc(x.nome)}</span><span class="sts"><span class="a">${ic('faca')}${x.vit_assassino}</span><span class="v">${ic('urna')}${x.primeiro_voto}</span><span class="s">${ic('escudo')}${x.salvamentos}</span></span><strong>${x.total}</strong></li>`).join('')}</ol>`)}
+  setH('lb-rk',h+`<ol>${l.slice(0,10).map(x=>`<li class="${x.user_id===me?'eu':''}"><span class="ps${x.total>0&&x.pos<=3?' top':''}">${x.total>0?x.pos:'–'}</span><span class="av" style="background:${corNome(x.nome)}">${esc(x.nome[0].toUpperCase())}</span><span class="n">${esc(x.nome)}</span><span class="sts"><span class="a">${ic('faca')}${x.vit_assassino}</span><span class="v">${ic('mira')}${x.primeiro_voto}</span><span class="s">${ic('cruz')}${x.salvamentos}</span></span><strong>${x.total}</strong></li>`).join('')}</ol>`)}
 $('lb-rk').addEventListener('click',e=>{if(e.target.closest('#lb-rkv')){sfx.up();abrirRanking()}});
 function abrirRanking(){
   const at=document.querySelector('.view.on');rkVolta=at&&at.id!=='v-rank'?at.id:'v-home';
@@ -1408,14 +1425,14 @@ function abrirRanking(){
   show('v-rank');renderRank(!on.rkOk);carregaRk()}
 function renderRank(carregando){
   $('rk-seg').innerHTML=RK.map(r=>`<button type="button" role="tab" aria-selected="${r.k===rkK}" data-k="${r.k}" class="${r.k===rkK?'on':''}">${ic(r.i)} ${r.n}</button>`).join('');
-  $('rk-reg').innerHTML=`<div>${ic('faca')}<span><b>Assassino:</b> 1 ponto por partida vencida como assassino.</span></div><div>${ic('urna')}<span><b>Faro:</b> 1 ponto pra quem votou primeiro num assassino em cada votação.</span></div><div>${ic('escudo')}<span><b>Salvamentos:</b> 1 ponto pro médico que salvou quem ia morrer.</span></div><div>${ic('taca')}<span><b>Geral</b> é a soma dos três. Só contam partidas online desta sala; numa sala nova, começa do zero.</span></div>`;
+  $('rk-reg').innerHTML=`<div>${ic('faca')}<span><b>Assassino:</b> 1 ponto por partida vencida como assassino.</span></div><div>${ic('mira')}<span><b>Faro:</b> 1 ponto pra quem votou primeiro num assassino em cada votação.</span></div><div>${ic('cruz')}<span><b>Salvamentos:</b> 1 ponto pro médico que salvou quem ia morrer.</span></div><div>${ic('taca')}<span><b>Geral</b> é a soma dos três. Só contam partidas online desta sala; numa sala nova, começa do zero.</span></div>`;
   if(carregando){$('rk-pod').innerHTML='';$('rk-l').innerHTML='<p class="cempty">Carregando…</p>';return}
   const k=rkK,me=api()&&api().user.id;
   const l=ordenaRk(k);
   if(!l.length){$('rk-pod').innerHTML='';$('rk-l').innerHTML='<p class="cempty">Ranking zerado nesta sala. Joguem uma partida online pra começar!</p>';return}
   const top=l.slice(0,3).filter(x=>x[k]>0);
   $('rk-pod').innerHTML=[top[1],top[0],top[2]].map((x,j)=>x?`<div class="pd p${[2,1,3][j]}${x.user_id===me?' eu':''}"><span class="av" style="background:${corNome(x.nome)}">${j===1?`<span class="cr">${ic('taca')}</span>`:''}${esc(x.nome[0].toUpperCase())}</span><b>${esc(x.nome)}</b><div class="bloco"><em>${x.pos}º</em><span>${x[k]} ${x[k]===1?'ponto':'pontos'}</span></div></div>`:'<div></div>').join('');
-  $('rk-l').innerHTML=l.map((x,i)=>`<li class="${x.user_id===me?'eu':''}" style="animation-delay:${Math.min(i,12)*35}ms"><span class="ps${x[k]>0&&x.pos<=3?' top':''}">${x[k]>0?x.pos:'–'}</span><span class="av" style="background:${corNome(x.nome)}">${esc(x.nome[0].toUpperCase())}</span><div class="nm"><b>${esc(x.nome)}${x.user_id===me?' · você':''}</b><div class="sts"><span class="a" title="Vitórias como assassino">${ic('faca')}${x.vit_assassino}</span><span class="v" title="Primeiro voto no assassino">${ic('urna')}${x.primeiro_voto}</span><span class="s" title="Salvamentos">${ic('escudo')}${x.salvamentos}</span><span>${x.partidas} ${x.partidas===1?'partida':'partidas'}</span></div></div><strong>${x[k]}</strong></li>`).join('')}
+  $('rk-l').innerHTML=l.map((x,i)=>`<li class="${x.user_id===me?'eu':''}" style="animation-delay:${Math.min(i,12)*35}ms"><span class="ps${x[k]>0&&x.pos<=3?' top':''}">${x[k]>0?x.pos:'–'}</span><span class="av" style="background:${corNome(x.nome)}">${esc(x.nome[0].toUpperCase())}</span><div class="nm"><b>${esc(x.nome)}${x.user_id===me?' · você':''}</b><div class="sts"><span class="a" title="Vitórias como assassino">${ic('faca')}${x.vit_assassino}</span><span class="v" title="Primeiro voto no assassino">${ic('mira')}${x.primeiro_voto}</span><span class="s" title="Salvamentos">${ic('cruz')}${x.salvamentos}</span><span>${x.partidas} ${x.partidas===1?'partida':'partidas'}</span></div></div><strong>${x[k]}</strong></li>`).join('')}
 $('rk-seg').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||b.dataset.k===rkK)return;rkK=b.dataset.k;sfx.click();renderRank()});
 $('rk-back').onclick=()=>{sfx.down();if(rkVolta==='v-lobby'||rkVolta==='v-jogo'){if(emJogo())abrirJogo();else abrirLobby()}else show(rkVolta)};
 /* ---- chat, reações e cutucadas ---- */
