@@ -330,7 +330,7 @@ h1 span{display:inline-block;animation:bob 2.4s ease-in-out infinite;background:
 .prog{height:6px;border-radius:9px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}
 .prog i{display:block;height:100%;border-radius:9px;background:var(--ac,#4cc3ff);transition:width .5s cubic-bezier(.3,1.4,.5,1)}
 #v-jogo{--ac:#4cc3ff}
-#v-jogo[data-ac=matar]{--ac:#ff5470}#v-jogo[data-ac=salvar]{--ac:#22c99a}#v-jogo[data-ac=investigar]{--ac:#4cc3ff}#v-jogo[data-ac=votar]{--ac:#ffd23f}#v-jogo[data-ac=dia]{--ac:#ffd23f}#v-jogo[data-ac=zz]{--ac:#9aa8c0}
+#v-jogo[data-ac=matar]{--ac:#ff5470}#v-jogo[data-ac=salvar]{--ac:#22c99a}#v-jogo[data-ac=investigar]{--ac:#4cc3ff}#v-jogo[data-ac=votar]{--ac:#ffd23f}#v-jogo[data-ac=dia]{--ac:#ffd23f}#v-jogo[data-ac=zz]{--ac:#9aa8c0}#v-jogo[data-ac=palpite]{--ac:#9fd8ff}
 .pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .pj{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px 10px;border-radius:18px;background:linear-gradient(180deg,#15233f,#0f1a30);border:1px solid var(--line);text-align:center;font-weight:700;font-size:14px;
   transition:transform .2s cubic-bezier(.3,1.5,.5,1),border-color .2s,box-shadow .2s,opacity .4s}
@@ -496,6 +496,18 @@ body[data-fase=fim] #sky::after{--tint:rgba(126,224,181,.18);opacity:1}
 .rkmini strong{min-width:26px;text-align:right;font-size:18px;font-style:italic;font-weight:900}
 .rkmini li:nth-child(n+6){display:none}
 .rkmini .vz{color:var(--mut);font-size:13.5px;margin:2px 2px 6px}
+.mg{margin-top:14px;padding:12px 14px 14px;border-radius:22px;background:linear-gradient(180deg,#0f1c38,#0a1328);border:1px solid var(--line)}
+.mgh{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}.mgh>div:first-child{flex:1}
+.mgh b{display:block;font-size:18px;font-style:italic;font-weight:900}.mgh small{color:var(--mut);font-size:13px}
+.mgp{text-align:right;line-height:1}.mgp strong{display:block;font-size:30px;font-style:italic;font-weight:900;color:#ffd38a;font-variant-numeric:tabular-nums}
+.mgp small{font-size:11.5px}.mgp small.nv{color:#7ee0b5;font-weight:800}
+.pred{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:12px;border-radius:14px 14px 6px 6px;background:linear-gradient(180deg,#1a2f52,#10203d);box-shadow:inset 0 0 0 1px rgba(159,216,255,.08)}
+.jan{aspect-ratio:3/4;border-radius:5px;background:#0a1426;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);touch-action:manipulation;transition:background .15s,box-shadow .15s}
+.jan.on{background:linear-gradient(180deg,#ffe7a8,#ffc95c);box-shadow:0 0 18px rgba(255,201,92,.55);animation:acende .25s}
+.jan.apagou{animation:apagou .3s}.jan.perdeu{animation:shake .35s}.jan.vazia{animation:pop .2s}
+@keyframes acende{from{transform:scale(.85)}}
+@keyframes apagou{0%{transform:scale(.8);background:#fff}100%{transform:none}}
+.mgc{height:20px;margin-top:6px;text-align:center;font-weight:900;font-style:italic;color:#ffd38a}
 /* PC: chat fixo na lateral direita da sala */
 @media(min-width:1000px){
   body.sala main{max-width:1000px;padding-right:452px}
@@ -661,6 +673,7 @@ body[data-fase=fim] #sky::after{--tint:rgba(126,224,181,.18);opacity:1}
   <div class="ins" id="jg-ins"></div>
   <div class="pgrid" id="jg-pl"></div>
   <div class="acts" id="jg-acts"></div>
+  <div id="jg-mg"></div>
   <div id="jg-rk"></div>
   <div id="jg-chat"></div>
   <div class="hostbar" id="jg-host"></div>
@@ -1230,7 +1243,8 @@ function podeAlvo(p){
   if(on.fase==='noite'&&on.minha){const f=on.minha.funcao;
     if(f==='medico')return p.user_id!==meId()||!jaMeSalvei();
     if(f==='detetive')return p.user_id!==meId()&&!minhaAcao('investigar');
-    if(f==='assassino')return p.user_id!==meId()&&!on.parceiros.some(x=>x.user_id===p.user_id)}
+    if(f==='assassino')return p.user_id!==meId()&&!on.parceiros.some(x=>x.user_id===p.user_id);
+    if(f==='civil')return p.user_id!==meId()}
   return false}
 function jaMeSalvei(){return on.acoes.some(a=>a.user_id===meId()&&a.tipo==='salvar'&&a.alvo===meId()&&a.dia<on.dia)}
 function setH(id,h){const el=$(id);if(el._h!==h){el._h=h;el.innerHTML=h}}
@@ -1242,7 +1256,7 @@ function renderJogo(){
   document.body.dataset.fase=on.fase||'';
   tick();
   const e=eu(),f=on.minha&&on.minha.funcao;
-  const vj=$('v-jogo');vj.dataset.ac=!e||!e.vivo?'zz':on.fase==='votacao'?'votar':on.fase==='dia'?'dia':on.fase==='noite'?(ACAO[f]?ACAO[f].t:'zz'):'';
+  const vj=$('v-jogo');vj.dataset.ac=!e||!e.vivo?'zz':on.fase==='votacao'?'votar':on.fase==='dia'?'dia':on.fase==='noite'?(ACAO[f]?ACAO[f].t:f==='civil'?'palpite':'zz'):'';
   const rb=$('jg-role');
   if(on.minha){rb.hidden=false;rb.style.cssText=rvars(f);
     rb.innerHTML=`<div class="pic">${pic(f)}</div><span>Você é <em>${ROLES[f].n}</em>${e&&!e.vivo?' · fora do jogo':''}<small>${f==='assassino'&&on.parceiros.length&&on.parceiros[0].nome?'Parceiro(s): '+on.parceiros.map(x=>esc(x.nome)).join(', '):'Toque pra ver sua carta'}</small></span>${ic('seta')}`}
@@ -1262,7 +1276,8 @@ function renderJogo(){
   else if(!e){ii='olho';ins='Você está assistindo. Entra na próxima partida!'}
   else if(!e.vivo){ii='caveira';ins='Você está fora. Pode assistir e reagir, mas sem entregar nada.'}
   else if(on.fase==='noite'){
-    if(f==='civil'){ii='zz';ins='Você é civil. Feche os olhos e espere o dia chegar.'}
+    if(f==='civil'){const pp=palpite();ii='olho';ins=pp?`Seu palpite: os assassinos vão atacar <b>${esc(nomeDe(pp))}</b>. Ao amanhecer você descobre se acertou. Dá pra trocar.`:'Você é civil e não tem ação. Toque em quem você acha que os assassinos vão atacar: é só um palpite seu, ninguém vê. E jogue <b>Apaga as luzes</b> aqui embaixo.';
+      const sq=+(localStorage.getItem('cd-palp-seq')||0);if(sq>1)ins+=`<div class="det"><span>${ic('mira')} ${sq} palpites certos seguidos</span></div>`}
     else{const a=minhaAcao(ACAO[f].t);
       if(f==='assassino'){ii='faca';ins=a?(a.alvo?`Você escolheu <b>${esc(nomeDe(a.alvo))}</b>. Dá pra trocar até o tempo acabar.`:'Você decidiu <b>não matar ninguém</b> esta noite. Dá pra mudar de ideia até o tempo acabar.'):'Escolha quem eliminar esta noite, ou poupe todo mundo.';
         const pa=on.acoes.filter(x=>x.tipo==='matar'&&x.dia===on.dia&&x.user_id!==meId());
@@ -1275,8 +1290,8 @@ function renderJogo(){
   setH('jg-ins',ic(ii)+'<div>'+ins+(f==='detetive'&&invs.length&&!(on.fase==='noite'&&minhaAcao('investigar')&&invs.length===1)?det:'')+'</div>');
   // votos
   const quem={};
-  const meuAlvo=on.fase==='noite'&&f&&ACAO[f]?(minhaAcao(ACAO[f].t)||{}).alvo:on.fase==='votacao'?(minhaAcao('votar')||{}).alvo:null;
-  const stIc=on.fase==='votacao'?'urna':{assassino:'faca',medico:'escudo',detetive:'lupa'}[f]||'ok';
+  const meuAlvo=on.fase==='noite'&&f==='civil'?palpite():on.fase==='noite'&&f&&ACAO[f]?(minhaAcao(ACAO[f].t)||{}).alvo:on.fase==='votacao'?(minhaAcao('votar')||{}).alvo:null;
+  const stIc=on.fase==='votacao'?'urna':{assassino:'faca',medico:'escudo',detetive:'lupa',civil:'olho'}[f]||'ok';
   if(on.sel&&!on.partida.some(p=>p.user_id===on.sel&&podeAlvo(p)))on.sel=null;
   // quem acabou de morrer ganha animação
   const vivosAgora=new Set(on.partida.filter(p=>p.vivo).map(p=>p.user_id));
@@ -1307,9 +1322,11 @@ function renderJogo(){
   }else if(on.fase==='fim')hb='<p class="wait">Esperando o anfitrião<span class="dots"></span></p>';
   if(on.fase==='fim')hb+=`<button class="ghost" id="jg-rank">${ic('taca')} Ver ranking da sala</button>`;
   setH('jg-host',hb);
+  miniJogo();
 }
 $('jg-role').onclick=()=>{sfx.click();verCarta(false)};
 $('jg-pl').addEventListener('click',e=>{const c=e.target.closest('.pj.alvo');if(!c)return;const p=on.partida.find(x=>x.user_id===c.dataset.p);if(!p||!podeAlvo(p))return;
+  if(on.fase==='noite'&&on.minha&&on.minha.funcao==='civil'){palpite(palpite()===p.user_id?'':p.user_id);sfx.click();buzz(10);renderJogo();return}
   on.sel=on.sel===p.user_id?null:p.user_id;sfx.click();buzz(10);renderJogo();if(on.sel)$('jg-acts').scrollIntoView({behavior:'smooth',block:'nearest'})});
 $('jg-pl').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.pj.alvo')){e.preventDefault();e.target.click()}});
 $('jg-acts').addEventListener('click',e=>{
@@ -1400,6 +1417,40 @@ function tick(){
 }
 setInterval(tick,250);
 
+/* ---- noite dos civis: palpite + minijogo "Apaga as luzes" ---- */
+const kPalp=()=>`cd-palp-${on.id}-${on.rodada}-${on.dia}`;
+function palpite(v){try{if(v===undefined)return localStorage.getItem(kPalp())||'';v?localStorage.setItem(kPalp(),v):localStorage.removeItem(kPalp())}catch(e){return ''}}
+function avaliaPalpite(t){
+  if(!/^☀️ Amanheceu/.test(t)||!on.minha||on.minha.funcao!=='civil')return;
+  const pp=palpite();if(!pp)return;let m,sq=+(localStorage.getItem('cd-palp-seq')||0);
+  if(m=t.match(/💀 (.+?) foi encontrado/)){
+    const ok=m[1]===nomeDe(pp);sq=ok?sq+1:0;localStorage.setItem('cd-palp-seq',sq);
+    setTimeout(()=>{toast(ok?`Na mosca! Você palpitou ${nomeDe(pp)}${sq>1?` · ${sq} seguidos`:''}`:`Palpite errado: você apostou em ${nomeDe(pp)}`);ok?sfx.up():sfx.down()},3400)}
+  else setTimeout(()=>toast('Ninguém morreu, então seu palpite ficou sem resposta'),3400)}
+const mg={k:'',t:null,acesas:new Map(),pts:0,combo:0,vel:1000};
+function podeMini(){const e=eu();if(!emJogo()||on.fase==='fim')return false;
+  if(!e)return on.fase==='noite';if(!e.vivo)return true;if(on.fase!=='noite')return false;
+  const f=on.minha&&on.minha.funcao;if(!f||f==='civil')return true;return !!minhaAcao(ACAO[f].t)}
+function miniJogo(){
+  const ok=podeMini(),k=ok?on.id+':'+on.rodada+':'+on.fase+':'+on.dia:'';
+  if(k===mg.k)return;mg.k=k;clearInterval(mg.t);mg.t=null;mg.acesas.clear();
+  const el=$('jg-mg');if(!ok){el.innerHTML='';return}
+  mg.pts=0;mg.combo=0;mg.vel=1000;const rec=+(localStorage.getItem('cd-mg-rec')||0);
+  el.innerHTML=`<div class="mg"><div class="mgh"><div><b>Apaga as luzes</b><small>A cidade precisa dormir. Toque nas janelas acesas!</small></div><div class="mgp"><strong id="mg-p">0</strong><small id="mg-r">recorde ${rec}</small></div></div>
+    <div class="pred" id="mg-g">${Array.from({length:15},(_,i)=>`<button type="button" class="jan" data-i="${i}" aria-label="Janela ${i+1}"></button>`).join('')}</div><div class="mgc" id="mg-c"></div></div>`;
+  const passo=()=>{if(!document.body.contains(el)||!$('v-jogo').classList.contains('on')||document.hidden)return;
+    const now=Date.now();
+    for(const [i,at] of mg.acesas)if(now-at>2600){mg.acesas.delete(i);const j=document.querySelector(`#mg-g [data-i="${i}"]`);if(j){j.classList.remove('on');again(j,'perdeu')}mg.combo=0;mgHud()}
+    const livres=[...Array(15).keys()].filter(i=>!mg.acesas.has(i));
+    if(livres.length&&Math.random()<.9){const i=livres[(Math.random()*livres.length)|0];mg.acesas.set(i,now);const j=document.querySelector(`#mg-g [data-i="${i}"]`);if(j)j.classList.add('on')}
+    mg.vel=Math.max(380,mg.vel-12);clearInterval(mg.t);mg.t=setInterval(passo,mg.vel)};
+  mg.t=setInterval(passo,mg.vel)}
+function mgHud(){$('mg-p').textContent=mg.pts;const c=$('mg-c');c.textContent=mg.combo>=3?`combo x${Math.min(5,1+Math.floor(mg.combo/3))}`:'';
+  const rec=+(localStorage.getItem('cd-mg-rec')||0);if(mg.pts>rec){localStorage.setItem('cd-mg-rec',mg.pts);$('mg-r').textContent='novo recorde!';$('mg-r').classList.add('nv')}}
+$('jg-mg').addEventListener('pointerdown',e=>{const j=e.target.closest('.jan');if(!j)return;e.preventDefault();const i=+j.dataset.i;
+  if(!mg.acesas.has(i)){again(j,'vazia');return}
+  mg.acesas.delete(i);j.classList.remove('on');again(j,'apagou');mg.combo++;mg.pts+=Math.min(5,1+Math.floor(mg.combo/3));
+  tone(520+Math.min(mg.combo,12)*40,.05,'triangle',.06);buzz(6);mgHud()});
 /* ---- ranking ---- */
 const RK=[{k:'total',n:'Geral',i:'taca'},{k:'vit_assassino',n:'Assassino',i:'faca'},{k:'primeiro_voto',n:'Faro',i:'mira'},{k:'salvamentos',n:'Salvou',i:'cruz'}];
 let rkDados=[],rkK='total',rkVolta='v-home';
@@ -1485,7 +1536,7 @@ function addMsgs(list,inicial){
   const perto=el.scrollHeight-el.scrollTop-el.clientHeight<80;
   if(!msgs.length)el.innerHTML='';
   for(const m of novos){msgs.push(m);lastMsg=Math.max(lastMsg,m.id);el.appendChild(mkMsg(m,el));
-    if(!inicial&&m.sistema&&resumo(m.texto)){ultRes={t:m.texto,at:Date.now()};cenaRes(m.texto)}}
+    if(!inicial&&m.sistema&&resumo(m.texto)){ultRes={t:m.texto,at:Date.now()};cenaRes(m.texto);avaliaPalpite(m.texto)}}
   if(msgs.length>150){msgs=msgs.slice(-120);while(el.children.length>120)el.firstChild.remove()}
   const ultimo=novos[novos.length-1],meu=ultimo.user_id===meId();
   if(perto||meu||inicial)el.scrollTop=el.scrollHeight;
