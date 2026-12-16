@@ -482,6 +482,18 @@ body[data-fase=fim] #sky::after{--tint:rgba(126,224,181,.18);opacity:1}
 .rkreg{margin-top:16px;padding:12px 14px;border-radius:18px;background:rgba(8,16,34,.7);border:1px solid var(--line);font-size:14px;color:#c8d3e6;display:grid;gap:8px}
 .rkreg div{display:flex;gap:10px;align-items:flex-start}.rkreg .ic{font-size:18px;margin-top:1px}
 .rkreg b{color:#fff}
+.rkmini{margin-top:12px;padding:10px 12px 8px;border-radius:20px;background:rgba(15,26,48,.82);border:1px solid rgba(255,210,63,.3)}
+.rkmini .gh{margin:0 0 6px}.rkmini .gh b{display:flex;align-items:center;gap:7px}.rkmini .gh b .ic{color:#ffd23f}
+.rkmini .pill{min-height:34px;font-size:13.5px;background:rgba(255,210,63,.12);border-color:rgba(255,210,63,.45)}
+.rkmini ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.rkmini li{display:flex;align-items:center;gap:10px;padding:6px 2px;font-size:14.5px;font-weight:700}
+.rkmini li+li{border-top:1px solid rgba(255,255,255,.05)}
+.rkmini .ps{width:22px;text-align:center;font-style:italic;font-weight:900;color:var(--mut)}.rkmini .ps.top{color:#ffd23f}
+.rkmini .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rkmini li.eu .n{color:var(--blue)}
+.rkmini .sts{display:flex;gap:8px;font-size:12.5px;color:var(--mut)}.rkmini .sts span{display:flex;align-items:center;gap:2px}.rkmini .sts .ic{font-size:13px}
+.rkmini .sts .a{color:#ff8fa3}.rkmini .sts .v{color:#ffe28a}.rkmini .sts .s{color:#7ee0b5}
+.rkmini strong{min-width:26px;text-align:right;font-size:18px;font-style:italic;font-weight:900}
+.rkmini .vz{color:var(--mut);font-size:13.5px;margin:2px 2px 6px}
 /* PC: chat fixo na lateral direita da sala */
 @media(min-width:1000px){
   body.sala main{max-width:1000px;padding-right:452px}
@@ -519,7 +531,6 @@ body[data-fase=fim] #sky::after{--tint:rgba(126,224,181,.18);opacity:1}
     <button class="loc" id="go-local"><span class="em"><svg viewBox="0 0 44 44"><rect x="11" y="3" width="22" height="38" rx="6" fill="none" stroke="#04121f" stroke-width="4"/><circle cx="22" cy="34" r="2.5" fill="#04121f"/></svg></span><span><b>Sala local</b><small>Um celular passando de mão em mão</small></span></button>
     <button class="onl" id="go-online"><span class="em"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="16" fill="none" stroke="#fff" stroke-width="3.5"/><path d="M6 22h32M22 6c-7 8-7 24 0 32M22 6c7 8 7 24 0 32" fill="none" stroke="#fff" stroke-width="3"/></svg></span><span><b>Sala online<span class="tag">novo</span></b><small>Cada um no seu celular</small></span></button>
   </div>
-  <button class="rkbtn" id="go-rank" type="button"><span class="ri"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 3.5h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 5.5H4.5a3.2 3.2 0 0 0 3.4 4.4M16.5 5.5h3a3.2 3.2 0 0 1-3.4 4.4M12 13.5v3.5M8 20.5h8M9.5 17h5"/></svg></span><span><b>Ranking da galera</b><small>Quem manda no Cidade Dorme</small></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   <div class="chars" id="chars"></div>
 </section>
 
@@ -584,9 +595,9 @@ body[data-fase=fim] #sky::after{--tint:rgba(126,224,181,.18);opacity:1}
     <button class="big" id="m-ok">Sim, sou o narrador 👀</button><button class="ghost" id="m-no">Cancelar</button>
   </div></div>
 <section class="view" id="v-rank">
-  <div class="top"><button class="ib" id="rk-back" aria-label="Voltar">←</button><span class="t">Ranking</span><button class="ib snd" aria-label="Som"></button></div>
-  <h2 class="silver">Ranking da galera</h2>
-  <p class="lead">Pontos de cada conta nas partidas online.</p>
+  <div class="top"><button class="ib" id="rk-back" aria-label="Voltar">←</button><span class="t" id="rk-t">Ranking</span><button class="ib snd" aria-label="Som"></button></div>
+  <h2 class="silver">Ranking da sala</h2>
+  <p class="lead" id="rk-lead">Começa zerado em cada sala e soma as partidas jogadas nela.</p>
   <div class="rkseg" id="rk-seg" role="tablist"></div>
   <div class="podio" id="rk-pod"></div>
   <ol class="rk" id="rk-l"></ol>
@@ -608,6 +619,7 @@ body[data-fase=fim] #sky::after{--tint:rgba(126,224,181,.18);opacity:1}
   <div class="codebox"><div><small>Código da sala</small><b id="lb-cod">····</b></div><button class="pill" id="lb-share">📤 Convidar</button></div>
   <div class="gh"><b id="lb-n">Jogadores</b><span class="live off" id="lb-live">conectando…</span></div>
   <div class="plist" id="lb-pl"></div>
+  <div class="rkmini" id="lb-rk" hidden></div>
   <div id="lb-host" hidden>
     <div class="gh"><b>Como vão jogar?</b></div>
     <div class="seg2" id="lb-modo"><button type="button" data-m="online">🎮 Partida online</button><button type="button" data-m="cartas">🃏 Só as cartas</button></div>
@@ -990,7 +1002,7 @@ $('on-entrar').onclick=()=>comBotao($('on-entrar'),'…',async()=>{
 async function entrarSala(cod,nome,criou){
   const {data:id,error}=await api().sb.rpc('entrar_sala',{p_codigo:cod,p_nome:nome});
   if(error){onMsg('on-msg',errOn(error));return false}
-  on.id=id;on.cod=cod.toUpperCase();on.minha=null;on.rodada=0;on.players=[];limpaChat();
+  on.id=id;on.cod=cod.toUpperCase();on.minha=null;on.rodada=0;on.players=[];limpaChat();on.rkOk=false;on.rkK=null;rkDados=[];
   try{localStorage.setItem('cd-sala',JSON.stringify({id,cod:on.cod,t:Date.now()}))}catch(e){}
   try{history.replaceState(null,'','/cidade-dorme?sala='+on.cod)}catch(e){}
   sfx.win();if(criou)confetti();toast(criou?`Sala ${on.cod} criada!`:`Você entrou na sala ${on.cod}`);
@@ -1054,6 +1066,7 @@ async function refresh(){
       if($('v-jogo').classList.contains('on'))abrirLobby()}
     if($('v-lobby').classList.contains('on'))renderLobby();
     if($('v-jogo').classList.contains('on'))renderJogo();
+    {const kk=on.id+':'+on.rodada+':'+on.fase;if(on.rkK!==kk){on.rkK=kk;carregaRk()}}
     chatInput();carregaMsgs();
   }catch(e){toast(errOn(e))}
   finally{refreshing=false;if(refreshAgain){refreshAgain=false;refresh()}}
@@ -1061,7 +1074,7 @@ async function refresh(){
 function sairLocal(msg){
   desconectar();try{localStorage.removeItem('cd-sala')}catch(e){}
   try{history.replaceState(null,'','/cidade-dorme')}catch(e){}
-  on.id=null;on.minha=null;on.rodada=0;limpaChat();
+  on.id=null;on.minha=null;on.rodada=0;limpaChat();on.rkOk=false;on.rkK=null;rkDados=[];
   if($('v-lobby').classList.contains('on')||$('v-jogo').classList.contains('on')||onMode){setOnMode(false);abrirEntrada();if(msg)toast(msg)}
 }
 const souHost=()=>on.host===meId();
@@ -1077,6 +1090,7 @@ const TEMPOS={noite:[30,45,60,90],dia:[60,90,120,180,300],voto:[30,45,60,90]};
 const fmtT=x=>x>=60?(x%60?`${Math.floor(x/60)}min${x%60}`:`${x/60}min`):`${x}s`;
 function renderLobby(){
   const me=meId(),host=souHost(),onl=on.modo==='online';
+  renderRkMini();
   $('lb-cod').textContent=on.cod;$('lb-n').textContent=`Jogadores (${on.players.length})`;
   $('lb-pl').innerHTML=on.players.map((p,i)=>`<div class="pc${p.user_id===me?' me':''}"${p.user_id!==me?` data-u="${esc(p.user_id)}" data-n="${esc(p.nome)}"`:''}><span class="av" style="background:${AV[i%AV.length]}">${p.user_id===on.host?'👑':esc(p.nome[0].toUpperCase())}</span><span>${esc(p.nome)}</span>${p.user_id===me?'<i>você</i>':''}${host&&p.user_id!==me?`<button data-kick="${esc(p.user_id)}" aria-label="Tirar ${esc(p.nome)} da sala">✕</button>`:''}</div>`).join('');
   $('lb-host').hidden=!host;
@@ -1274,7 +1288,7 @@ function renderJogo(){
     if(on.fase==='fim')hb+=`<button class="big" id="jg-novo">${ic('denovo')} Jogar de novo</button><button class="ghost" id="jg-lob">${ic('sala')} Voltar pra sala</button>`;
     else hb+=`<button class="ghost" id="jg-end">${ic('para')} Encerrar partida</button>`;
   }else if(on.fase==='fim')hb='<p class="wait">Esperando o anfitrião<span class="dots"></span></p>';
-  if(on.fase==='fim')hb+=`<button class="ghost" id="jg-rank">${ic('taca')} Ver ranking</button>`;
+  if(on.fase==='fim')hb+=`<button class="ghost" id="jg-rank">${ic('taca')} Ver ranking da sala</button>`;
   setH('jg-host',hb);
 }
 $('jg-role').onclick=()=>{sfx.click();verCarta(false)};
@@ -1373,26 +1387,36 @@ setInterval(tick,250);
 const RK=[{k:'total',n:'Geral',i:'taca'},{k:'vit_assassino',n:'Assassino',i:'faca'},{k:'primeiro_voto',n:'Faro',i:'urna'},{k:'salvamentos',n:'Salvou',i:'escudo'}];
 let rkDados=[],rkK='total',rkVolta='v-home';
 const corNome=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;return AV[h%AV.length]};
-async function abrirRanking(){
+async function carregaRk(){
+  const id=on.id,a=api();if(!id||!a)return;
+  const {data,error}=await a.sb.from('ranking_sala').select('user_id,nome,vit_assassino,primeiro_voto,salvamentos,partidas').eq('sala',id);
+  if(error||id!==on.id)return;
+  rkDados=(data||[]).map(x=>({...x,total:x.vit_assassino+x.primeiro_voto+x.salvamentos}));on.rkOk=true;
+  renderRkMini();if($('v-rank').classList.contains('on'))renderRank()}
+function ordenaRk(k){const l=[...rkDados].sort((a,b)=>b[k]-a[k]||b.total-a.total||b.partidas-a.partidas||a.nome.localeCompare(b.nome));
+  let pos=0,ant=null;l.forEach((x,i)=>{if(x[k]!==ant){pos=i+1;ant=x[k]}x.pos=pos});return l}
+function renderRkMini(){
+  const el=$('lb-rk');if(!on.id||!on.rkOk){el.hidden=true;return}el.hidden=false;
+  const l=ordenaRk('total'),me=meId();
+  const h=`<div class="gh"><b>${ic('taca')} Ranking da sala</b><button class="pill" type="button" id="lb-rkv">Ver tudo</button></div>`;
+  if(!l.length){setH('lb-rk',h+'<p class="vz">Zerado. Joguem uma partida online pra começar a pontuar!</p>');return}
+  setH('lb-rk',h+`<ol>${l.slice(0,5).map(x=>`<li class="${x.user_id===me?'eu':''}"><span class="ps${x.total>0&&x.pos<=3?' top':''}">${x.total>0?x.pos:'–'}</span><span class="n">${esc(x.nome)}</span><span class="sts"><span class="a">${ic('faca')}${x.vit_assassino}</span><span class="v">${ic('urna')}${x.primeiro_voto}</span><span class="s">${ic('escudo')}${x.salvamentos}</span></span><strong>${x.total}</strong></li>`).join('')}</ol>`)}
+$('lb-rk').addEventListener('click',e=>{if(e.target.closest('#lb-rkv')){sfx.up();abrirRanking()}});
+function abrirRanking(){
   const at=document.querySelector('.view.on');rkVolta=at&&at.id!=='v-rank'?at.id:'v-home';
-  show('v-rank');renderRank(true);
-  const a=api();if(!a){$('rk-l').innerHTML='<p class="cempty">Entre na sua conta pra ver o ranking.</p>';return}
-  const {data,error}=await a.sb.from('ranking').select('user_id,nome,vit_assassino,primeiro_voto,salvamentos,partidas');
-  if(error){$('rk-l').innerHTML='<p class="cempty">Não deu pra carregar o ranking agora.</p>';return}
-  rkDados=(data||[]).map(x=>({...x,total:x.vit_assassino+x.primeiro_voto+x.salvamentos}));renderRank()}
+  $('rk-t').textContent=on.cod?'Sala '+on.cod:'Ranking';
+  show('v-rank');renderRank(!on.rkOk);carregaRk()}
 function renderRank(carregando){
   $('rk-seg').innerHTML=RK.map(r=>`<button type="button" role="tab" aria-selected="${r.k===rkK}" data-k="${r.k}" class="${r.k===rkK?'on':''}">${ic(r.i)} ${r.n}</button>`).join('');
-  $('rk-reg').innerHTML=`<div>${ic('faca')}<span><b>Assassino:</b> 1 ponto por partida vencida como assassino.</span></div><div>${ic('urna')}<span><b>Faro:</b> 1 ponto pra quem votou primeiro num assassino em cada votação.</span></div><div>${ic('escudo')}<span><b>Salvamentos:</b> 1 ponto pro médico que salvou quem ia morrer.</span></div><div>${ic('taca')}<span><b>Geral</b> é a soma dos três. Só contam partidas no modo online.</span></div>`;
+  $('rk-reg').innerHTML=`<div>${ic('faca')}<span><b>Assassino:</b> 1 ponto por partida vencida como assassino.</span></div><div>${ic('urna')}<span><b>Faro:</b> 1 ponto pra quem votou primeiro num assassino em cada votação.</span></div><div>${ic('escudo')}<span><b>Salvamentos:</b> 1 ponto pro médico que salvou quem ia morrer.</span></div><div>${ic('taca')}<span><b>Geral</b> é a soma dos três. Só contam partidas online desta sala; numa sala nova, começa do zero.</span></div>`;
   if(carregando){$('rk-pod').innerHTML='';$('rk-l').innerHTML='<p class="cempty">Carregando…</p>';return}
   const k=rkK,me=api()&&api().user.id;
-  const l=[...rkDados].sort((a,b)=>b[k]-a[k]||b.total-a.total||b.partidas-a.partidas||a.nome.localeCompare(b.nome));
-  if(!l.length){$('rk-pod').innerHTML='';$('rk-l').innerHTML='<p class="cempty">Ninguém pontuou ainda. Bora jogar uma partida online!</p>';return}
-  let pos=0,ant=null;l.forEach((x,i)=>{if(x[k]!==ant){pos=i+1;ant=x[k]}x.pos=pos});
+  const l=ordenaRk(k);
+  if(!l.length){$('rk-pod').innerHTML='';$('rk-l').innerHTML='<p class="cempty">Ranking zerado nesta sala. Joguem uma partida online pra começar!</p>';return}
   const top=l.slice(0,3).filter(x=>x[k]>0);
   $('rk-pod').innerHTML=[top[1],top[0],top[2]].map((x,j)=>x?`<div class="pd p${[2,1,3][j]}${x.user_id===me?' eu':''}"><span class="av" style="background:${corNome(x.nome)}">${j===1?`<span class="cr">${ic('taca')}</span>`:''}${esc(x.nome[0].toUpperCase())}</span><b>${esc(x.nome)}</b><div class="bloco"><em>${x.pos}º</em><span>${x[k]} ${x[k]===1?'ponto':'pontos'}</span></div></div>`:'<div></div>').join('');
   $('rk-l').innerHTML=l.map((x,i)=>`<li class="${x.user_id===me?'eu':''}" style="animation-delay:${Math.min(i,12)*35}ms"><span class="ps${x[k]>0&&x.pos<=3?' top':''}">${x[k]>0?x.pos:'–'}</span><span class="av" style="background:${corNome(x.nome)}">${esc(x.nome[0].toUpperCase())}</span><div class="nm"><b>${esc(x.nome)}${x.user_id===me?' · você':''}</b><div class="sts"><span class="a" title="Vitórias como assassino">${ic('faca')}${x.vit_assassino}</span><span class="v" title="Primeiro voto no assassino">${ic('urna')}${x.primeiro_voto}</span><span class="s" title="Salvamentos">${ic('escudo')}${x.salvamentos}</span><span>${x.partidas} ${x.partidas===1?'partida':'partidas'}</span></div></div><strong>${x[k]}</strong></li>`).join('')}
 $('rk-seg').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||b.dataset.k===rkK)return;rkK=b.dataset.k;sfx.click();renderRank()});
-$('go-rank').onclick=()=>{sfx.up();abrirRanking()};
 $('rk-back').onclick=()=>{sfx.down();if(rkVolta==='v-lobby'||rkVolta==='v-jogo'){if(emJogo())abrirJogo();else abrirLobby()}else show(rkVolta)};
 /* ---- chat, reações e cutucadas ---- */
 const REACOES=['😂','🔥','👀','🔪','🤫','💀','😴','👏','🫡','🤡'];
