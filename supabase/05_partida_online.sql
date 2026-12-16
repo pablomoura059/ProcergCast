@@ -164,6 +164,11 @@ begin
   update public.partida p set revelada = c.funcao from public.cartas c
     where c.sala = p.sala and c.rodada = p.rodada and c.user_id = p.user_id and p.sala = p_sala and p.rodada = s.rodada;
   update public.salas set fase = 'fim', fase_ate = null, vencedor = v, atualizada_em = now() where id = p_sala;
+  -- ranking (07_ranking.sql): partida jogada para todos; vitória para os assassinos se eles ganharam
+  perform public._pontua(p.user_id, 'partidas') from public.partida p where p.sala = p_sala and p.rodada = s.rodada;
+  if v = 'assassinos' then
+    perform public._pontua(c.user_id, 'vit_assassino') from public.cartas c where c.sala = p_sala and c.rodada = s.rodada and c.funcao = 'assassino';
+  end if;
   select string_agg(public._nome_funcao(funcao) || ': ' || nomes, ' · ' order by ord) into lista from (
     select funcao, string_agg(nome, ', ' order by nome) nomes,
            case funcao when 'assassino' then 1 when 'detetive' then 2 when 'medico' then 3 else 4 end ord
@@ -210,6 +215,10 @@ begin
       perform public._msg(p_sala, '☀️ Amanheceu… e ninguém morreu esta noite. Os assassinos dormiram no ponto? 🤔');
     elsif salvo then
       perform public._msg(p_sala, '☀️ Amanheceu! Os assassinos atacaram, mas o médico chegou a tempo e salvou a vítima! 💉');
+      -- ranking: ponto para o(s) médico(s) que salvaram quem ia morrer
+      perform public._pontua(a.user_id, 'salvamentos') from public.acoes a
+        join public.partida k on k.sala = a.sala and k.rodada = a.rodada and k.user_id = a.user_id and k.vivo
+        where a.sala = p_sala and a.rodada = r and a.dia = d and a.tipo = 'salvar' and a.alvo = vit;
     else
       select c.nome, c.funcao into vnome, vfunc from public.cartas c where c.sala = p_sala and c.rodada = r and c.user_id = vit;
       update public.partida set vivo = false, morreu = 'Noite ' || d where sala = p_sala and rodada = r and user_id = vit;
@@ -251,6 +260,14 @@ begin
       join public.partida pv on pv.sala = a.sala and pv.rodada = a.rodada and pv.user_id = a.user_id and pv.vivo
       where a.sala = p_sala and a.rodada = r and a.dia = d and a.tipo = 'votar' and a.alvo is null;
     if pulos > 0 then placar := concat_ws(' · ', placar, 'Pular ' || pulos); end if;
+    -- ranking: quem (não sendo assassino) votou primeiro num assassino nesta votação
+    perform public._pontua(x.user_id, 'primeiro_voto') from (
+      select a.user_id from public.acoes a
+        join public.partida pv on pv.sala = a.sala and pv.rodada = a.rodada and pv.user_id = a.user_id and pv.vivo
+        join public.cartas ca on ca.sala = a.sala and ca.rodada = a.rodada and ca.user_id = a.alvo and ca.funcao = 'assassino'
+        join public.cartas cv on cv.sala = a.sala and cv.rodada = a.rodada and cv.user_id = a.user_id and cv.funcao <> 'assassino'
+        where a.sala = p_sala and a.rodada = r and a.dia = d and a.tipo = 'votar'
+        order by a.criado_em limit 1) x;
     if placar is not null then perform public._msg(p_sala, '📊 Placar (anônimo): ' || placar); end if;
     if t1 is not null and pulos >= n1 then
       perform public._msg(p_sala, format('🤷 Pular voto ganhou (%s contra %s). Ninguém sai hoje!', pulos, n1));
